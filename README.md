@@ -1,5 +1,7 @@
 # Compukters Website
 
+[English](https://certifiedbadideas.github.io/Compukters-Website/) · [Русский](https://certifiedbadideas.github.io/Compukters-Website/ru.html)
+
 Build from this directory using Python 3.11+ and an authenticated GitHub CLI with read access to public releases.
 
     python3 -m unittest
