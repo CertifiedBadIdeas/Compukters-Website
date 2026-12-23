@@ -72,3 +72,14 @@ class WebsiteTest(unittest.TestCase):
                 self.assertNotIn("[[", (out / name).read_text())
             with self.assertRaises(ValueError):
                 render(dict(addons=[dict(item, id="../escape")]), out)
+
+
+class GuideLinksTest(unittest.TestCase):
+    def test_api_and_manual_paths(self):
+        from guide_site import route
+        for v in ("nightly", "0.6.0"):
+            root = "/Compukters-Website/docs/" + v
+            self.assertEqual(route(root + "/guest-api/guest/?x=1#main", v),
+                             "/Compukters/" + v + "/guest-api/guest/?x=1#main")
+            self.assertEqual(route(root + "/API/", v), root + "/API/")
+        self.assertIn("/blob/v0.6.0/examples/", route("../../examples/space-telemetry/README.md", "0.6.0"))

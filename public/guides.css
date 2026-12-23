@@ -1,0 +1,13 @@
+.guide-bar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem 1.25rem;
+  padding:.65rem max(1rem, calc((100% - 84rem) / 2));
+  color:#e4f6ed;
+  background:#132e27;
+  font:500 .9rem/1.5 system-ui,sans-serif;
+}
+.guide-bar a {color:#b4f7d8}
+.guide-bar strong {margin-left:auto}
+@media(max-width:600px){.guide-bar strong{margin-left:0}}
