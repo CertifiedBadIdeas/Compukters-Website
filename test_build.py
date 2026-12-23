@@ -1,0 +1,53 @@
+import copy
+import unittest
+
+from build import supported, ADDONS, CORE, published, catalog, core_catalog
+
+
+def asset(repo, tag, name):
+    return dict(name=name, size=1, digest="sha256:abc",
+                browser_download_url=f"https://github.com/{repo}/releases/download/{tag}/{name}")
+
+
+def release(tag, assets):
+    return dict(tag_name=tag, draft=False, prerelease=False, assets=assets)
+
+
+class CatalogTest(unittest.TestCase):
+    def test_core_does_not_import_addons(self):
+        names = ["compukters-1.21.1-neoforge-0.7.0.jar",
+                 "compukters-create-1.21.1-neoforge-0.7-3.2.jar",
+                 "compukters-addon-development-0.7.0.zip"]
+        row = release("v0.7.0", [asset(CORE, "v0.7.0", name) for name in names])
+        result, = core_catalog([row])
+        self.assertEqual(list(result["builds"]), ["1.21.1"])
+        self.assertTrue(result["sdk"].endswith(".zip"))
+        self.assertEqual(catalog([]), [])
+
+    def test_core_range(self):
+        for version in ("0.7.0", "0.7.10"):
+            self.assertTrue(supported(version, "[0.7.0,0.8.0)"))
+            self.assertTrue(supported(version, "[0.7.0-SNAPSHOT,)"))
+        for version in ("0.6.9", "0.8.0"):
+            self.assertFalse(supported(version, "[0.7.0,0.8.0)"))
+        self.assertFalse(supported("0.7.0", "(0.7.0,)"))
+        self.assertTrue(supported("0.7.0", "[0.7.0]"))
+
+    def test_history(self):
+        def group(n):
+            tag = f"v2026.12.{n}"
+            files = {k: dict(name=k, bytes=1, sha256="abc") for k in ("production", "development", "guest")}
+            mod = dict(id="create", version=f"3.{n}", files=files)
+            manifest = dict(schema=1, tag=tag, addons=[mod], minecraft="1.21.1", compukters="0.7.0", sdk="9.0")
+            return release(tag, [manifest] + [asset(ADDONS, tag, k) for k in files])
+
+        first, second = group(2), group(10)
+        for row in (first, second):
+            row["assets"][0]["name"] = "release.json"
+        pages = [[dict(first, draft=True), first], [second, dict(second, prerelease=True)]]
+        self.assertEqual([a["version"] for a in catalog(published(pages), copy.deepcopy)], ["3.10", "3.2"])
+        with self.assertRaises(ValueError):
+            catalog([first, first], copy.deepcopy)
+        first["assets"][1]["digest"] = "sha256:wrong"
+        with self.assertRaises(ValueError):
+            catalog([first], copy.deepcopy)
