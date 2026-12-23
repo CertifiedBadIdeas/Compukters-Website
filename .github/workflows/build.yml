@@ -1,19 +1,56 @@
-name: Check website
-on: [push, pull_request, workflow_dispatch]
+name: Compukters Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
 permissions:
   contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  preview:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.refresh.outputs.publish }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: python3 -m unittest && node --check public/site.js
       - run: python3 build.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: refresh
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+             curl --fail --silent --show-error --max-time 30 https://certifiedbadideas.github.io/Compukters-Website/index.json |
+             cmp -s - dist/index.json; then
+            echo "Catalog unchanged"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.refresh.outputs.publish == 'true'
         with:
-          name: website
-          path: dist/
+          path: dist
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

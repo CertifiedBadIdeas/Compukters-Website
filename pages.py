@@ -1,0 +1,63 @@
+"""Render English and Russian pages with relative links for project Pages."""
+import re
+from html import escape
+from pathlib import Path
+from guides import GUIDES
+
+
+def translate(html, ru):
+    return re.sub(r"\[\[([^|]+?)\|(.+?)\]\]", lambda m: m[2 if ru else 1], html)
+
+
+def detail(rows, ru):
+    def t(en, rus):
+        return rus if ru else en
+
+    key = rows[0]["id"]
+    title = escape(rows[0]["display"])
+    body = f'<section class="wrap guide"><a href="../../{t("index", "ru")}.html#addons">← {t("Addons", "Аддоны")}</a><h1>{title}</h1>'
+    if key in GUIDES:
+        _, en, rus, package, program = GUIDES[key]
+        body += f"""<p>{t(en, rus)}</p>
+        <h3>compukter.toml</h3><pre>addons = ["{key}"]</pre>
+        <h3>src/main.kt</h3><pre>import {package}
+
+fun main() {{
+    {escape(program)}
+}}</pre>"""
+    body += f'<h2>{t("Versions", "Версии")}</h2>'
+    for row in rows:
+        deps = "".join(f'<li>{escape(d["modId"])} <code>{escape(d["versionRange"])}</code> ({escape(d["type"])})</li>'
+                       for d in row["dependencies"])
+        links = "".join(f'<a href="{escape(row["files"][kind]["url"])}">{label} ↓</a>'
+                        for kind, label in (("production", t("Mod JAR", "JAR мода")),
+                                            ("development", "Dev JAR"), ("guest", "CAGB")))
+        body += f"""<article id="v{escape(row['version'])}">
+        <h3>{escape(row['version'])} · Minecraft {escape(row['minecraft'])}</h3>
+        <p><a href="{escape(row['url'])}">{escape(row['tag'])} ↗</a></p>
+        <p>{escape(row['notes'].replace('**', ''))}</p>
+        <strong>{t("Dependencies", "Зависимости")}</strong><ul>{deps}</ul>
+        <div class="actions">{links}</div>
+        <details><summary>SHA-256</summary>{escape(row['files']['production']['sha256'])}</details></article>"""
+    return body + "</section>"
+
+
+def render(data, out):
+    template = Path("home.html").read_text()
+    groups = {}
+    for row in data["addons"]:
+        key = row["id"]
+        if not re.fullmatch("[a-z0-9_-]+", key):
+            raise ValueError(f"Invalid addon ID {key}")
+        row["display"] = GUIDES[key][0] if key in GUIDES else row["name"]
+        groups.setdefault(key, []).append(row)
+    for ru, filename in enumerate(("index.html", "ru.html")):
+        html = translate(template, ru)
+        (out / filename).write_text(html)
+        head = html.split("<main>")[0].replace('href="#', f'href="../../{filename}#')
+        head = head.replace('href="style.css"', 'href="../../style.css"').replace('<script defer src="site.js"></script>', '')
+        for key, rows in groups.items():
+            folder = out / "addons" / key
+            folder.mkdir(parents=True, exist_ok=True)
+            page = head.replace("<title>", "<title>" + escape(rows[0]["display"]) + " · ")
+            (folder / filename).write_text(page + "<main>" + detail(rows, ru) + "</main></body></html>")

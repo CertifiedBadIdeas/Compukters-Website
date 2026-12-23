@@ -1,5 +1,6 @@
 """Build the static site from public GitHub release assets, including older pages."""
 import json
+from pages import render
 import re
 import shutil
 import subprocess
@@ -120,5 +121,6 @@ if __name__ == "__main__":
         addon["compatible"] = [c["version"] for c in data["core"]
                                if addon["minecraft"] in c["builds"] and supported(c["version"], requirement)]
     shutil.copytree("public", "dist", dirs_exist_ok=True)
+    render(data, Path("dist"))
     Path("dist/index.json").write_text(json.dumps(data, indent=2) + "\n")
     print(len(data["core"]), "core releases,", len(data["addons"]), "addon versions")

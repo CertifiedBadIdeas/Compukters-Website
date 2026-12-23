@@ -51,3 +51,24 @@ class CatalogTest(unittest.TestCase):
         first["assets"][1]["digest"] = "sha256:wrong"
         with self.assertRaises(ValueError):
             catalog([first], copy.deepcopy)
+
+
+class WebsiteTest(unittest.TestCase):
+    def test_locales_and_escape(self):
+        from pages import render
+        from pathlib import Path
+        import tempfile
+        item = dict(tag="v2026.12.1", id="custom", name="<title>", version="1.0", minecraft="1.21.1",
+                    dependencies=[], notes="<script>alert(1)</script>", url="https://github.com/",
+                    files={k: dict(url="https://github.com/", sha256="abc")
+                           for k in ("production", "development", "guest")})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            render(dict(addons=[item]), out)
+            for name in ("ru.html", "index.html"):
+                html = (out / "addons/custom" / name).read_text()
+                self.assertIn("&lt;script&gt;", html)
+                self.assertIn("../../" + name + "#addons", html)
+                self.assertNotIn("[[", (out / name).read_text())
+            with self.assertRaises(ValueError):
+                render(dict(addons=[dict(item, id="../escape")]), out)
