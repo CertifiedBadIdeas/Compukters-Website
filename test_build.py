@@ -24,6 +24,13 @@ class CatalogTest(unittest.TestCase):
         self.assertTrue(result["sdk"].endswith(".zip"))
         self.assertEqual(catalog([]), [])
 
+    def test_addon_only_change_skips_pages(self):
+        from build import needs_pages
+        snapshot = dict(core=[{"version": "0.7.0"}], guides="abc", addons=[{"version": "4.0"}])
+        self.assertFalse(needs_pages(snapshot, snapshot["core"], "abc"))
+        self.assertTrue(needs_pages(snapshot, snapshot["core"], "changed"))
+        self.assertTrue(needs_pages(snapshot, [{"version": "0.8.0"}], "abc"))
+
     def test_core_range(self):
         for version in ("0.7.0", "0.7.10"):
             self.assertTrue(supported(version, "[0.7.0,0.8.0)"))
@@ -91,7 +98,8 @@ class WebsiteTest(unittest.TestCase):
             for name in ("ru.html", "index.html"):
                 html = (out / "addons/custom" / name).read_text()
                 self.assertNotIn("{{catalog_script}}", html)
-                self.assertNotIn("site.js", html)
+                self.assertIn('data-addon="custom"', html)
+                self.assertIn('id="versions"', html)
                 self.assertIn("&lt;script&gt;", html)
                 self.assertIn("../../" + name + "#addons", html)
                 self.assertNotIn("[[", (out / name).read_text())

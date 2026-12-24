@@ -9,7 +9,11 @@ Build from this directory using Python 3.11+ and an authenticated GitHub CLI wit
     python3 build.py
     python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
-Open http://127.0.0.1:8000/. Pushes to main and manual main runs deploy via GitHub Pages. An hourly job checks published releases and skips deployment when the catalog and imported documentation inputs are unchanged. Pull requests validate the build only. No client credentials are needed.
+Open http://127.0.0.1:8000/. Pushes to main and manual main runs deploy via GitHub Pages. The hourly job checks core downloads and documentation inputs before building Pages.
+Addon releases update [the JSON feed](https://raw.githubusercontent.com/CertifiedBadIdeas/Compukters-Addons/catalog/addons.json)
+independently. The homepage and addon histories read that feed at page load, using a shared per-minute cache key.
+If the request fails or validation fails, the bundled snapshot remains available. A new addon with no guide yet links
+to its GitHub release until the next site build. Changes to guide text still require a website deployment. Pull requests validate the build only. No client credentials are needed.
 
 The builder follows every GitHub Releases page. Compukters supplies core NeoForge JARs and SDK archives. Compukters-Addons supplies versioned release.json manifests. Each entry links three artifacts, with size and available GitHub digests checked at build time. Drafts and prereleases are skipped. The newest matching build is shown per integration. Details include historical versions and the exact dependency ranges declared by the mod.
 

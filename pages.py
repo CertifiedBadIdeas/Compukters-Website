@@ -28,6 +28,7 @@ fun main() {{
     {escape(program)}
 }}</pre>"""
     body += f'<h2>{t("Versions", "Версии")}</h2>'
+    body += '<div id="versions">'
     for row in rows:
         deps = "".join(f'<li>{escape(d["modId"])} <code>{escape(d["versionRange"])}</code> ({escape(d["type"])})</li>'
                        for d in row["dependencies"])
@@ -41,7 +42,7 @@ fun main() {{
         <strong>{t("Dependencies", "Зависимости")}</strong><ul>{deps}</ul>
         <div class="actions">{links}</div>
         <details><summary>SHA-256</summary>{escape(row['files']['production']['sha256'])}</details></article>"""
-    return body + "</section>"
+    return body + "</div></section>"
 
 
 def render(data, out):
@@ -65,5 +66,6 @@ def render(data, out):
         for key, rows in groups.items():
             folder = out / "addons" / key
             folder.mkdir(parents=True, exist_ok=True)
-            page = head.replace("<title>", "<title>" + escape(rows[0]["display"]) + " · ")
+            loader = f'<script defer src="../../site.js?v={script_id}" data-addon="{key}"></script>'
+            page = head.replace("</head>", loader + "</head>").replace("<title>", "<title>" + escape(rows[0]["display"]) + " · ")
             (folder / filename).write_text(page + "<main>" + detail(rows, ru) + "</main></body></html>")

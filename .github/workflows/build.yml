@@ -24,9 +24,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest && node --check public/site.js
-      - run: python3 build.py
-        env:
-          GH_TOKEN: ${{ github.token }}
       - name: Read changelog and IDE palette
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,25 +41,36 @@ jobs:
           sparse-checkout: docs
           persist-credentials: false
       - run: python3 guide_site.py stage
+      - id: refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          changed=true
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            changed=$(curl -fsS --max-time 30 https://certifiedbadideas.github.io/Compukters-Website/index.json |
+              python3 build.py --check-pages)
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [[ "$changed" == true && "$GITHUB_EVENT_NAME" != pull_request && "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - run: python3 build.py
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        if: steps.refresh.outputs.changed == 'true'
         with:
           source: build/sources/nightly
           destination: build/rendered/nightly
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        if: steps.refresh.outputs.changed == 'true'
         with:
           source: build/sources/0.6.0
           destination: build/rendered/0.6.0
       - run: python3 guide_site.py compose
-      - id: refresh
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
-             curl --fail --silent --show-error --max-time 30 https://certifiedbadideas.github.io/Compukters-Website/index.json |
-             cmp -s - dist/index.json; then
-            echo "Catalog unchanged"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
+        if: steps.refresh.outputs.changed == 'true'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.refresh.outputs.publish == 'true'
         with:

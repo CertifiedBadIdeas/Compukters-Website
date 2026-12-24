@@ -3,6 +3,7 @@ import json
 from pages import render
 import re
 import shutil
+import sys
 import subprocess
 from pathlib import Path
 
@@ -112,8 +113,17 @@ def catalog(rows, load=manifest):
     return sorted(results, key=lambda x: list(map(int, x["tag"][1:].split("."))), reverse=True)
 
 
+def needs_pages(snapshot, core, guides):
+    return snapshot.get("core") != core or snapshot.get("guides") != guides
+
+
 if __name__ == "__main__":
-    data = dict(core=core_catalog(releases(CORE)), addons=catalog(releases(ADDONS)))
+    core = core_catalog(releases(CORE))
+    if sys.argv[1:] == ["--check-pages"]:
+        from guide_site import guide_digest
+        print("true" if needs_pages(json.load(sys.stdin), core, guide_digest()) else "false")
+        sys.exit()
+    data = dict(core=core, addons=catalog(releases(ADDONS)))
     if not data["core"]:
         raise ValueError("No core downloads found")
     for addon in data["addons"]:

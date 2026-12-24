@@ -43,6 +43,15 @@ def route(url, version):
     return url
 
 
+def guide_digest():
+    digest = hashlib.sha256()
+    for path in sorted((SOURCE / "nightly").rglob("*")):
+        if path.is_file() and ".jekyll-cache" not in path.parts:
+            digest.update(path.as_posix().encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def compose():
     if DEST.exists():
         shutil.rmtree(DEST)
@@ -73,12 +82,7 @@ def compose():
     # Include the imported changelog and palette in the scheduled deployment comparison.
     index = Path("dist/index.json")
     data = json.loads(index.read_text())
-    digest = hashlib.sha256()
-    for path in sorted((SOURCE / "nightly").rglob("*")):
-        if path.is_file() and ".jekyll-cache" not in path.parts:
-            digest.update(path.as_posix().encode())
-            digest.update(path.read_bytes())
-    data["guides"] = digest.hexdigest()
+    data["guides"] = guide_digest()
     index.write_text(json.dumps(data, indent=2) + "\n")
 
 
