@@ -94,7 +94,6 @@ html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 .bar .actions{gap:8px}
 .git{padding:6px 9px}
 }
-.letter-link{display:inline-block;margin-top:24px;color:var(--green);font-weight:650}
 
 .story{display:grid;grid-template-columns:43% 1fr;gap:6%;align-items:start;scroll-margin-top:16px}
 .story figure{position:sticky;top:24px;margin:0}
