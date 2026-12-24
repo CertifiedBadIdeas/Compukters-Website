@@ -95,3 +95,38 @@ html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 .git{padding:6px 9px}
 }
 .letter-link{display:inline-block;margin-top:24px;color:var(--green);font-weight:650}
+
+.story{display:grid;grid-template-columns:43% 1fr;gap:6%;align-items:start;scroll-margin-top:16px}
+.story figure{position:sticky;top:24px;margin:0}
+.story figure img{width:100%;height:auto;display:block;max-height:calc(100vh - 110px);object-fit:contain}
+.story figcaption{text-align:center;font-size:13px;color:#506460;max-width:38ch;margin:auto}
+.story .copy{min-width:0}
+.story .eyebrow{display:flex;align-items:center;gap:11px;text-transform:uppercase}
+.story .eyebrow svg{width:20px}
+.story h2{font-size:clamp(36px,3.8vw,52px);margin:17px 0 22px}
+.story h3{margin:24px 0 15px}
+.story p,.story li{font-size:17px;line-height:1.68;color:#314441;margin:0 0 17px}
+.story .lead{font-size:19px;color:var(--ink)}
+.story ul{padding-left:22px}
+.story li::marker,.story a,.story .signature{color:var(--green)}
+.story p a{text-decoration:underline}
+.story hr{width:4em;margin:2em 0;border:none;border-top:2px solid var(--line)}
+.story summary{display:inline-flex;align-items:center;gap:12px;list-style:none;padding:9px 0;color:var(--green);font-weight:750;cursor:pointer}
+.story summary:hover{text-decoration:underline}
+.story summary::-webkit-details-marker{display:none}
+.story summary:after{content:"↓";font-size:20px}
+.story details[open] summary:after{content:"↑"}
+.story details[open] .more,.story details:not([open]) .less{display:none}
+.story-actions{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:14px;font-weight:600}
+@media(max-width:950px){
+.story{grid-template-columns:38% 1fr;gap:4%}
+}
+@media(max-width:760px){
+.story{display:flex;flex-direction:column;align-items:stretch}
+.story .copy{display:contents}
+.story figure{position:static;order:1;max-width:410px;margin:0 auto 15px}
+.story .lead,.story details{order:2}
+.story h2{font-size:clamp(30px,8.4vw,47px);margin-bottom:4px}
+.story p,.story li,.story .lead{font-size:16px}
+.story summary{font-size:15px}
+}

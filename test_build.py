@@ -84,6 +84,22 @@ class WebsiteTest(unittest.TestCase):
             self.assertEqual(before, urls("4.0"))
             self.assertNotEqual(before, urls("4.1"))
 
+    def test_letter_on_russian_homepage(self):
+        import tempfile
+        from pathlib import Path
+        from pages import render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            render(dict(addons=[]), out)
+            ru = (out / "ru.html").read_text()
+            body = Path("letter-body.html").read_text()
+            self.assertIn(body, (out / "letter.html").read_text())
+            self.assertIn(body, ru)
+            self.assertLess(ru.index('class="hero"'), ru.index('id="letter"'))
+            self.assertLess(ru.index('id="letter"'), ru.index('class="wrap gallery"'))
+            self.assertNotIn('id="letter"', (out / "index.html").read_text())
+
     def test_locales_and_escape(self):
         from pages import render
         from pathlib import Path

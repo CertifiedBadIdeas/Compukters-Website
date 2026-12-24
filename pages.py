@@ -47,6 +47,11 @@ fun main() {{
 
 def render(data, out):
     template = Path("home.html").read_text()
+    # Keep the standalone page and the inline letter in sync.
+    body = Path("letter-body.html").read_text()
+    letter = Path("letter.html").read_text().replace("{{letter_body}}", body)
+    (out / "letter.html").write_text(letter)
+    story = Path("story.html").read_text().replace("{{letter_body}}", body)
     groups = {}
     for row in data["addons"]:
         key = row["id"]
@@ -59,7 +64,7 @@ def render(data, out):
     script_id = hashlib.sha256(Path("public/site.js").read_bytes()).hexdigest()[:16]
     script = f'<script defer src="site.js?v={script_id}" data-catalog="index.json?v={catalog_id}"></script>'
     for ru, filename in enumerate(("index.html", "ru.html")):
-        html = translate(template, ru)
+        html = translate(template, ru).replace("{{story}}", story if ru else "")
         (out / filename).write_text(html.replace("{{catalog_script}}", script))
         head = html.split("<main>")[0].replace('href="#', f'href="../../{filename}#')
         head = head.replace('href="style.css"', 'href="../../style.css"').replace("{{catalog_script}}", '')

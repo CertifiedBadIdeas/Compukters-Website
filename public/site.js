@@ -163,3 +163,14 @@ start(document.currentScript.dataset).catch(() => {
   $("#status").textContent = t("The catalog could not be loaded. ", "Не удалось загрузить каталог. ");
   $("#status").append(link(t("Open GitHub releases ↗", "Релизы на GitHub ↗"), "https://github.com/CertifiedBadIdeas/Compukters/releases"));
 });
+
+const closeLetter = $("#letter .again");
+if (closeLetter) {
+  closeLetter.hidden = false;
+  closeLetter.addEventListener("click", () => {
+    const letter = closeLetter.closest("details");
+    letter.open = false;
+    letter.querySelector("summary").focus({preventScroll: true});
+    $("#letter").scrollIntoView();
+  });
+}
