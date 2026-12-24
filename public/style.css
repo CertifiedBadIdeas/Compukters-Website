@@ -1,5 +1,7 @@
 @font-face{font-family:Space;src:url(fonts/space-grotesk.woff2);font-weight:300 700}
 @font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2);font-weight:300 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2);font-weight:300 800;font-display:swap;unicode-range:U+0400-04FF}
 *{box-sizing:border-box}
 :root{--ink:#172925;--green:#067151;--line:#d5dfd8}
 body{margin:0;color:var(--ink);background:#fcfcf8;font:16px/1.55 Inter,sans-serif}
@@ -80,9 +82,12 @@ nav{justify-content:space-between;font-size:clamp(11px,3.3vw,14px);gap:4px}
 .guide details{margin-top:20px;overflow-wrap:anywhere;font:14px monospace}
 .guide summary{cursor:pointer}
 .guide a{color:var(--green);font-weight:600}
-:lang(ru) h1{font-size:clamp(34px,5vw,63px)}
+html:lang(ru) body,html:lang(ru) button{font-family:Manrope,sans-serif}
+html:lang(ru) :is(h1,h2,h3){font-family:inherit;font-weight:800;letter-spacing:-.035em;line-height:1.13}
+html:lang(ru) .intro h1{font-size:clamp(34px,5vw,63px);letter-spacing:-.04em}
+html:lang(ru) .intro p{text-wrap:pretty}
 @media(max-width:760px){
-:lang(ru) h1{font-size:min(10vw,48px)}
+html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 .gallery{grid-template-columns:1fr}
 .gallery a{display:flex;align-items:center;gap:14px}
 .gallery img{width:36%;margin:0}
