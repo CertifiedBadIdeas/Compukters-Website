@@ -45,12 +45,18 @@ fun main() {{
     return body + "</div></section>"
 
 
+def asset_url(name):
+    version = hashlib.sha256((Path("public") / name).read_bytes()).hexdigest()[:16]
+    return f"{name}?v={version}"
+
+
 def render(data, out):
-    template = Path("home.html").read_text()
+    css = asset_url("style.css")
+    template = Path("home.html").read_text().replace("{{stylesheet}}", css)
     # Keep the standalone page and the inline letter in sync.
     body = Path("letter-body.html").read_text()
     letter = Path("letter.html").read_text().replace("{{letter_body}}", body)
-    (out / "letter.html").write_text(letter)
+    (out / "letter.html").write_text(letter.replace("{{stylesheet}}", asset_url("letter.css")))
     story = Path("story.html").read_text().replace("{{letter_body}}", body)
     groups = {}
     for row in data["addons"]:
@@ -61,16 +67,16 @@ def render(data, out):
         groups.setdefault(key, []).append(row)
     # Version both requests so a fresh page cannot reuse a previous release's catalog.
     catalog_id = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
-    script_id = hashlib.sha256(Path("public/site.js").read_bytes()).hexdigest()[:16]
-    script = f'<script defer src="site.js?v={script_id}" data-catalog="index.json?v={catalog_id}"></script>'
+    script_url = asset_url("site.js")
+    script = f'<script defer src="{script_url}" data-catalog="index.json?v={catalog_id}"></script>'
     for ru, filename in enumerate(("index.html", "ru.html")):
         html = translate(template, ru).replace("{{story}}", story if ru else "")
         (out / filename).write_text(html.replace("{{catalog_script}}", script))
         head = html.split("<main>")[0].replace('href="#', f'href="../../{filename}#')
-        head = head.replace('href="style.css"', 'href="../../style.css"').replace("{{catalog_script}}", '')
+        head = head.replace(f'href="{css}"', f'href="../../{css}"').replace("{{catalog_script}}", '')
         for key, rows in groups.items():
             folder = out / "addons" / key
             folder.mkdir(parents=True, exist_ok=True)
-            loader = f'<script defer src="../../site.js?v={script_id}" data-addon="{key}"></script>'
+            loader = f'<script defer src="../../{script_url}" data-addon="{key}"></script>'
             page = head.replace("</head>", loader + "</head>").replace("<title>", "<title>" + escape(rows[0]["display"]) + " · ")
             (folder / filename).write_text(page + "<main>" + detail(rows, ru) + "</main></body></html>")

@@ -100,6 +100,19 @@ class WebsiteTest(unittest.TestCase):
             self.assertLess(ru.index('id="letter"'), ru.index('class="wrap gallery"'))
             self.assertNotIn('id="letter"', (out / "index.html").read_text())
 
+    def test_stylesheet_urls_track_content(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from pages import render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            render(dict(addons=[]), out)
+            for page, css in (("ru", "style"), ("index", "style"), ("letter", "letter")):
+                digest = hashlib.sha256(Path(f"public/{css}.css").read_bytes()).hexdigest()[:16]
+                self.assertIn(f'href="{css}.css?v={digest}"', (out / f"{page}.html").read_text())
+
     def test_locales_and_escape(self):
         from pages import render
         from pathlib import Path
@@ -117,6 +130,7 @@ class WebsiteTest(unittest.TestCase):
                 self.assertIn('data-addon="custom"', html)
                 self.assertIn('id="versions"', html)
                 self.assertIn("&lt;script&gt;", html)
+                self.assertRegex(html, r'href="\.\./\.\./style\.css\?v=[0-9a-f]{16}"')
                 self.assertIn("../../" + name + "#addons", html)
                 self.assertNotIn("[[", (out / name).read_text())
             with self.assertRaises(ValueError):

@@ -116,7 +116,8 @@ html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 .story summary::-webkit-details-marker{display:none}
 .story summary:after{content:"↓";font-size:20px}
 .story details[open] summary:after{content:"↑"}
-.story details[open] .more,.story details:not([open]) .less{display:none}
+.story details[open] .more{display:none}
+.story details[open] .less{display:inline}
 .story-actions{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:14px;font-weight:600}
 @media(max-width:950px){
 .story{grid-template-columns:38% 1fr;gap:4%}
