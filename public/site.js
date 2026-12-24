@@ -62,7 +62,7 @@ function catalog(rows, builds) {
   refresh();
 }
 
-fetch("index.json").then(response => response.json()).then(data => {
+fetch(document.currentScript.dataset.catalog || "index.json", { cache: "no-cache" }).then(response => response.json()).then(data => {
   downloads(data.core);
   catalog(data.addons, data.core);
   $("#status").hidden = true;

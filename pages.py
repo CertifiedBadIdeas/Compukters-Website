@@ -1,4 +1,6 @@
 """Render English and Russian pages with relative links for project Pages."""
+import hashlib
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -51,11 +53,15 @@ def render(data, out):
             raise ValueError(f"Invalid addon ID {key}")
         row["display"] = GUIDES[key][0] if key in GUIDES else row["name"]
         groups.setdefault(key, []).append(row)
+    # Version both requests so a fresh page cannot reuse a previous release's catalog.
+    catalog_id = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+    script_id = hashlib.sha256(Path("public/site.js").read_bytes()).hexdigest()[:16]
+    script = f'<script defer src="site.js?v={script_id}" data-catalog="index.json?v={catalog_id}"></script>'
     for ru, filename in enumerate(("index.html", "ru.html")):
         html = translate(template, ru)
-        (out / filename).write_text(html)
+        (out / filename).write_text(html.replace("{{catalog_script}}", script))
         head = html.split("<main>")[0].replace('href="#', f'href="../../{filename}#')
-        head = head.replace('href="style.css"', 'href="../../style.css"').replace('<script defer src="site.js"></script>', '')
+        head = head.replace('href="style.css"', 'href="../../style.css"').replace("{{catalog_script}}", '')
         for key, rows in groups.items():
             folder = out / "addons" / key
             folder.mkdir(parents=True, exist_ok=True)

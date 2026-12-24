@@ -54,6 +54,29 @@ class CatalogTest(unittest.TestCase):
 
 
 class WebsiteTest(unittest.TestCase):
+    def test_catalog_url_changes_on_new_release(self):
+        import re
+        import tempfile
+        from pathlib import Path
+        from pages import render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+
+            def urls(version):
+                item = dict(id="propulsion", name="Propulsion", version=version, minecraft="1.21.1",
+                            tag="v2026.12.2", dependencies=[], notes="", url="https://github.com/",
+                            files={k: dict(url="https://github.com/", sha256="abc")
+                                   for k in ("production", "development", "guest")})
+                render(dict(core=[dict(version="0.7.0")], addons=[item]), out)
+                return [re.search(r'data-catalog="(index.json[?]v=[0-9a-f]+)"', (out / page).read_text())[1]
+                        for page in ("index.html", "ru.html")]
+
+            before = urls("4.0")
+            self.assertEqual(before[0], before[1])
+            self.assertEqual(before, urls("4.0"))
+            self.assertNotEqual(before, urls("4.1"))
+
     def test_locales_and_escape(self):
         from pages import render
         from pathlib import Path
@@ -67,6 +90,8 @@ class WebsiteTest(unittest.TestCase):
             render(dict(addons=[item]), out)
             for name in ("ru.html", "index.html"):
                 html = (out / "addons/custom" / name).read_text()
+                self.assertNotIn("{{catalog_script}}", html)
+                self.assertNotIn("site.js", html)
                 self.assertIn("&lt;script&gt;", html)
                 self.assertIn("../../" + name + "#addons", html)
                 self.assertNotIn("[[", (out / name).read_text())
