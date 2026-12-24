@@ -1,5 +1,30 @@
 <section class="story wrap" id="letter" aria-labelledby="origin">
-<figure><img src="quarry.svg" width="550" height="380" alt="Мобильный карьер с диспетчером в центре. Одна черепашка уезжает за пределы карьера."><figcaption>Карьер 3 × 3 чанка. Семь копаем, два оставляем под компьютер и инфраструктуру.</figcaption></figure>
+<figure>
+<div class="quarry">
+<img src="{{quarry}}" width="550" height="380" alt="Мобильный карьер с диспетчером в центре. Одна черепашка уезжает за пределы карьера.">
+<svg class="callout" viewBox="0 0 550 380" aria-hidden="true">
+<path d="M458 62l-29 -22h-21" stroke="#865235" stroke-width="1.5" fill="none"/>
+<text x="400" y="46" font-family="Inter,sans-serif" text-anchor="end" font-size="16" font-weight="700" fill="#874723">Ты куда?</text>
+</svg>
+<span class="nest"></span>
+<button class="turtle" disabled type="button" aria-label="Вернуть черепашку в карьер" title="Вернуть черепашку в карьер">
+<svg viewBox="450 60 52 52" aria-hidden="true">
+<polygon points="476.8,88.4 499.2,99.6 478.4,110 456,98.8" fill="#d9e3da" stroke="#d9e3da" stroke-width=".48"/>
+<polygon points="453.04,91.12 477.64,103.42 477.64,83.94 453.04,71.64" fill="#b1bdb7" stroke="#b1bdb7" stroke-width=".48"/>
+<polygon points="500.6,91.94 477.64,103.42 477.64,83.94 500.6,72.47" fill="#516865" stroke="#516865" stroke-width=".48"/>
+<polygon points="476,60.16 500.6,72.47 477.64,83.94 453.04,71.64" fill="#e7e8d8" stroke="#e7e8d8" stroke-width=".48"/>
+<polygon points="455.99,88.86 474.69,98.2 474.69,85.74 455.99,76.39" fill="#173633" stroke="#173633" stroke-width=".48"/>
+<polygon points="460.42,88.27 467.31,91.71 467.31,86.72 460.42,83.28" fill="#9affb1" stroke="#9affb1" stroke-width=".48"/>
+<polygon points="462.72,70.91 478.46,78.78 478.46,75.97 462.72,68.1" fill="#c78323" stroke="#c78323" stroke-width=".48"/>
+<polygon points="492.89,71.56 478.46,78.78 478.46,75.97 492.89,68.76" fill="#b96523" stroke="#b96523" stroke-width=".48"/>
+<polygon points="477.15,60.89 492.89,68.76 478.46,75.97 462.72,68.1" fill="#f7b340" stroke="#f7b340" stroke-width=".48"/>
+<polygon points="451.07,87.63 456.32,90.25 456.32,78.57 451.07,75.94" fill="#273d3d" stroke="#273d3d" stroke-width=".48"/>
+<polygon points="473.54,81.64 456.32,90.25 456.32,78.57 473.54,69.96" fill="#3d5052" stroke="#3d5052" stroke-width=".48"/>
+<polygon points="468.29,67.33 473.54,69.96 456.32,78.57 451.07,75.94" fill="#586864" stroke="#586864" stroke-width=".48"/>
+</svg>
+</button>
+</div>
+<figcaption>Карьер 3 × 3 чанка. Семь копаем, два оставляем под компьютер и инфраструктуру.</figcaption></figure>
 <div class="copy">
 <small class="eyebrow"><svg width="20" height="17" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1" y="2" width="22" height="16" rx="2"/><path d="M2 4l10 8L22 4"/></svg> Письмо от lazyhat</small>
 <h2 id="origin">Мы просто хотели<br>выкопать <em>яму.</em></h2>
@@ -15,3 +40,4 @@
 </details>
 </div>
 </section>
+<script defer src="{{turtle_script}}"></script>

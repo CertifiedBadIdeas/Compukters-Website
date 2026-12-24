@@ -6417,18 +6417,4 @@
 <polygon points="261.44,142.52 256,145.24 256,140.3 261.44,137.58" fill="#cb552c" stroke="#cb552c" stroke-width=".48"/>
 <polygon points="256,134.86 261.44,137.58 256,140.3 250.56,137.58" fill="#ffac60" stroke="#ffac60" stroke-width=".48"/>
 <path d="M398 152l43 -22 -23 -12 54 -27" fill="none" stroke="#ad5d27" stroke-width="2.8" stroke-dasharray="6 5"/>
-<polygon points="476.8,88.4 499.2,99.6 478.4,110 456,98.8" fill="#d9e3da" stroke="#d9e3da" stroke-width=".48"/>
-<polygon points="453.04,91.12 477.64,103.42 477.64,83.94 453.04,71.64" fill="#b1bdb7" stroke="#b1bdb7" stroke-width=".48"/>
-<polygon points="500.6,91.94 477.64,103.42 477.64,83.94 500.6,72.47" fill="#516865" stroke="#516865" stroke-width=".48"/>
-<polygon points="476,60.16 500.6,72.47 477.64,83.94 453.04,71.64" fill="#e7e8d8" stroke="#e7e8d8" stroke-width=".48"/>
-<polygon points="455.99,88.86 474.69,98.2 474.69,85.74 455.99,76.39" fill="#173633" stroke="#173633" stroke-width=".48"/>
-<polygon points="460.42,88.27 467.31,91.71 467.31,86.72 460.42,83.28" fill="#9affb1" stroke="#9affb1" stroke-width=".48"/>
-<polygon points="462.72,70.91 478.46,78.78 478.46,75.97 462.72,68.1" fill="#c78323" stroke="#c78323" stroke-width=".48"/>
-<polygon points="492.89,71.56 478.46,78.78 478.46,75.97 492.89,68.76" fill="#b96523" stroke="#b96523" stroke-width=".48"/>
-<polygon points="477.15,60.89 492.89,68.76 478.46,75.97 462.72,68.1" fill="#f7b340" stroke="#f7b340" stroke-width=".48"/>
-<polygon points="451.07,87.63 456.32,90.25 456.32,78.57 451.07,75.94" fill="#273d3d" stroke="#273d3d" stroke-width=".48"/>
-<polygon points="473.54,81.64 456.32,90.25 456.32,78.57 473.54,69.96" fill="#3d5052" stroke="#3d5052" stroke-width=".48"/>
-<polygon points="468.29,67.33 473.54,69.96 456.32,78.57 451.07,75.94" fill="#586864" stroke="#586864" stroke-width=".48"/>
-<path d="M458 62l-29 -22h-21" stroke="#865235" stroke-width="1.5" fill="none"/>
-<text x="400" y="46" font-family="Inter,sans-serif" text-anchor="end" font-size="16" font-weight="700" fill="#874723">Ты куда?</text>
 </svg>

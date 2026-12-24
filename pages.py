@@ -58,6 +58,8 @@ def render(data, out):
     letter = Path("letter.html").read_text().replace("{{letter_body}}", body)
     (out / "letter.html").write_text(letter.replace("{{stylesheet}}", asset_url("letter.css")))
     story = Path("story.html").read_text().replace("{{letter_body}}", body)
+    story = story.replace("{{quarry}}", asset_url("quarry.svg"))
+    story = story.replace("{{turtle_script}}", asset_url("turtle.js"))
     groups = {}
     for row in data["addons"]:
         key = row["id"]

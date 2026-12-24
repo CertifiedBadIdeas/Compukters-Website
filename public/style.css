@@ -96,8 +96,30 @@ html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 }
 
 .story{display:grid;grid-template-columns:43% 1fr;gap:6%;align-items:start;scroll-margin-top:16px}
-.story figure{position:sticky;top:24px;margin:0}
-.story figure img{width:100%;height:auto;display:block;max-height:calc(100vh - 110px);object-fit:contain}
+.story figure{position:sticky;top:24px;margin:0;z-index:1}
+.quarry{position:relative;width:min(100%,max(220px,144.74vh - 160px));margin:auto}
+.quarry img{width:100%;height:auto;display:block}
+.callout{position:absolute;inset:0;width:100%;pointer-events:none}
+.nest,.turtle{position:absolute;left:86.55%;top:22.63%;width:9.455%;transform:translate(-50%,-50%)}
+.turtle{aspect-ratio:1;cursor:default;pointer-events:none}
+.turtle svg{display:block;width:100%}
+.turtle.loose svg{scale:var(--size);transition:scale .3s}
+.turtle:enabled{pointer-events:auto;cursor:pointer}
+.turtle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.turtle.loose{position:fixed;left:0;top:0;width:42px}
+.quarry:has(.loose) .callout{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .callout{transition:opacity .25s}
+  .turtle:not(.loose) svg{animation:look-around 8s infinite}
+  .turtle.loose svg{animation:turtle-step .46s infinite alternate ease-in-out}
+  .turtle.loose:hover svg{animation-play-state:paused}
+  @keyframes look-around{
+    0%,35%,61%,100%{transform:none}
+    39.9%,55.1%{transform:translateY(-3px) rotate(4deg)}
+    40%,55%{transform:translateY(-2px) scaleX(-1)}
+  }
+  @keyframes turtle-step{to{transform:translateY(-3px) rotate(3deg)}}
+}
 .story figcaption{text-align:center;font-size:13px;color:#506460;max-width:38ch;margin:auto}
 .story .copy{min-width:0}
 .story .eyebrow{display:flex;align-items:center;gap:11px;text-transform:uppercase}
@@ -124,7 +146,7 @@ html:lang(ru) .intro h1{font-size:min(10vw,48px)}
 @media(max-width:760px){
 .story{display:flex;flex-direction:column;align-items:stretch}
 .story .copy{display:contents}
-.story figure{position:static;order:1;max-width:410px;margin:0 auto 15px}
+.story figure{position:static;order:1;width:100%;max-width:410px;margin:0 auto 15px}
 .story .lead,.story details{order:2}
 .story h2{font-size:clamp(30px,8.4vw,47px);margin-bottom:4px}
 .story p,.story li,.story .lead{font-size:16px}
