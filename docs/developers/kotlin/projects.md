@@ -7,79 +7,26 @@ permalink: /KOTLIN-SUPPORT/projects/
 
 # Entry points and projects
 
-[← Guest Kotlin support]({{ '/KOTLIN-SUPPORT/' | relative_url }})
+A Guest project builds one application. Check the entry point first if the compiler cannot decide what to run.
 
-* On this page
-{:toc}
+<a id="mainargs-arraystring-argument-contract"></a><a id="two-legal-main-forms"></a><a id="invalid-entry-points-are-rejected"></a><a id="malformed-source-is-rejected"></a>
 
-This page describes the current checkout, including unreleased work. [Status and evidence policy]({{ '/KOTLIN-SUPPORT/#status-and-evidence' | relative_url }}) applies to every entry.
+## Entry point restrictions
 
-## `main(args: Array<String>)` argument contract
+Use exactly one top-level `fun main()` or `fun main(args: Array<String>)`.
 
-**Status:** Supported.
-
-The argument-bearing entry point receives one owned array whose strings preserve their exact UTF-16 code
-units.
-
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-test `string array entry lowers deterministically for vm argv conformance`, and
-[`kotlin_writer.rs`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-artifact/src/test/rust/executable-conformance/kotlin_writer.rs),
-test `k2_string_array_entry_executes_exact_utf16_arguments`.
-
-## Two legal `main` forms
-
-**Status:** Supported.
-
-`fun main()` and `fun main(args: Array<String>)` lower with explicit entry tags.
-
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-test `both legal main forms lower deterministically with an explicit entry contract`.
-
-## Invalid entry points are rejected
-
-**Status:** Supported.
-
-Duplicate entries, missing entries, unsupported parameters, nullable argument arrays, and non-`Unit` results
-produce no artifact.
-
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-tests `entry policy rejects duplicate and invalid main functions` and `entry policy rejects a project without
-main`.
-
-## Malformed source is rejected
-
-**Status:** Supported.
-
-PSI syntax errors, including a truncated function or nested block that FIR could recover, produce
-syntax diagnostics with virtual paths and UTF-16 offsets. No IR or executable artifact is published.
-
-**Evidence:** `K2CompilerAdapterTest`, test `syntax and type diagnostics use virtual paths and UTF-16 offsets`.
+- Remove duplicate entry points, even if they live in different source files.
+- Keep the array and its elements non-null. A nullable array or a different parameter type invalidates the entry point.
+- Return `Unit`. An expression body such as `fun main() = 1` infers the wrong result type.
 
 ## Multi-file projects
 
-**Status:** Partial.
+The in-game `kotlinc` command accepts **one source file**. For a program split across files, build the project in the IDE. Compiling each file separately will leave cross-file references unresolved.
 
-Cross-file top-level calls share one K2 session and lower deterministically, while the in-computer `kotlinc`
-command still accepts exactly one source file.
+<a id="project-manifests-and-modules"></a>
 
-**Evidence:**
-[`K2CompilerAdapterTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/K2CompilerAdapterTest.kt),
-test `cross-file reference participates in one K2 session before bounded lowering`, and
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-tests `multi-file terminal program lowers through trusted symbols` and `kotlinc command line rejects ambiguous
-or unsupported arguments`.
+## How Guest projects resolve dependencies
 
-**Related work:** not scheduled
+`compukter.toml` selects native platform modules. The lockfile `compukter.lock` pins their versions and hashes for the editor and compiler. If an import is missing, check the selected platform and lockfile before changing the source.
 
-## Project manifests and modules
-
-**Status:** Partial.
-
-`compukter.toml` selects a portable native platform module graph by identity, while `compukter.lock` records
-exact resolved versions and hashes for the IDE, analyzer, and compiler. Compiler output is still one
-application artifact rather than an independently distributable Kotlin module ecosystem.
-
-**Related work:** not scheduled
+Host JVM dependencies are invisible to Guest code. The build produces a single application artifact. You cannot load another project's compiled classes at runtime.

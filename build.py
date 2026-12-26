@@ -41,16 +41,19 @@ def core_catalog(rows):
             continue
         version = tag[1:]
         builds = {}
+        jars = {}
         sdk = None
         for asset in row["assets"]:
             name = asset["name"]
             match = re.fullmatch(r"compukters-(\d+\.\d+\.\d+)-neoforge-" + re.escape(version) + r"\.jar", name)
             if match:
                 builds[match[1]] = link(CORE, tag, asset)
+                jars[match[1]] = dict(name=name, bytes=asset["size"], url=builds[match[1]],
+                                      sha256=(asset.get("digest") or "").removeprefix("sha256:"))
             if name == f"compukters-addon-development-{version}.zip":
                 sdk = link(CORE, tag, asset)
         if builds:
-            results.append(dict(version=version, builds=builds, sdk=sdk,
+            results.append(dict(version=version, builds=builds, jars=jars, sdk=sdk,
                                 url=f"https://github.com/{CORE}/releases/tag/{tag}"))
     return sorted(results, key=lambda x: list(map(int, x["version"].split("."))), reverse=True)
 

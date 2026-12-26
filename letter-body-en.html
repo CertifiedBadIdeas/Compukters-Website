@@ -1,0 +1,33 @@
+<p>It all started with a simple idea. We wanted to build an automated quarry that we could move around, using turtles from CC:Tweaked. My friend <a href="https://github.com/makargravanov">Makar</a> came up with it. I was just watching and helping him test it.</p>
+<p>We were playing good old survival Minecraft on a server with friends. We needed a quarry, and we wanted one flexible enough that we could pick it up and set it down somewhere else without too much trouble.</p>
+<p>The plan was pretty straightforward. You have one stationary computer and a few dozen turtles. The computer coordinates the whole operation, plots routes, divides the site into tiny chunks and hands them out to the turtles. The turtles do the actual digging.</p>
+<p>Just two programs to write. How hard could it be?</p>
+<p>Makar spent several days, including one all-nighter, writing the whole thing by hand in Lua and debugging it as best he could. He’d decided against using Rednet, so he even ended up building his own message queue on top of the modem.</p>
+<p>We never did get it to run reliably with 32 or more turtles.</p>
+<p>The testing process deserves a story of its own.</p>
+<p>Imagine you’ve fixed one line of code. Now you wait about five minutes for the source on GitHub to update. (Much later we found out that was down to GitHub’s CDN cache. At the time we blamed CC:Tweaked.) Then you put all the turtles in their starting positions, visit each one and download the same program onto it.</p>
+<p>With 32 turtles and two people, you can get through that fairly quickly. What about 48? Or 64?</p>
+<p>You start everything up and watch the quarry run for a while. Then somewhere in the code, something goes wrong. One turtle stops responding. Messages start getting out of sync. The controller goes haywire, and the rest of the turtles follow suit.</p>
+<p>Usually a turtle that hit an error would freeze on the spot. Occasionally it would decide it was time to ride off into the sunset.</p>
+<p>Now picture a quarry three chunks by three, seven of them being mined, with a drop of up to a hundred blocks. You have to fly around the pit, track down every last turtle, pick them all up, put them back in place, fix another line of code and do it all over again.</p>
+<p>Testing was absolute bloody hell.</p>
+<p>CC:Tweaked is a good mod. Using it at that scale, though, we ran into a few limitations, some of which strike me as pretty fundamental.</p>
+<ul>
+<li><strong>No delivery guarantees.</strong> Successfully sending a message tells you nothing about whether it arrived. Acknowledgements, retries and everything else that goes with them are up to you.</li>
+<li><strong>No way to serialize a running program’s state</strong> when a chunk unloads or the server shuts down. If you want the program to pick up where it left off, you have to save and restore its state yourself.</li>
+<li><strong>Too few tools for writing, checking, debugging and testing programs in the game itself.</strong></li>
+<li><strong>Performance.</strong> The turtles zipped along in single-player. On the server, once we had a lot of them running, things got painfully slow.</li>
+<li><strong>And the biggest drawback of all, in my humble opinion, was Lua.</strong></li>
+</ul>
+<p>Let me linger on that last one for a moment.</p>
+<p>Dynamic typing makes debugging even more fun. A lot of checks only happen at runtime. If a bug slips into a rarely used branch, you’ll find out about it the day your program finally goes down that branch.</p>
+<p>By then your turtle might be a hundred blocks underground.</p>
+<p>Lua also has some fascinating quirks around tables, which happen to be its all-purpose data structure. Take the <code>#</code> operator for getting the length of a table. If there are gaps in the sequence of numeric keys, the Lua 5.2 language specification leaves the result undefined.</p>
+<p>Put all that together, and as someone used to statically typed languages and mature IDEs, I eventually blew a fuse with the force of a hydrogen bomb.</p>
+<p>And I got it into my head that I’d write my own mod and fix all of this.</p>
+<p>I had no idea what I was getting myself into when all I wanted was to dig a hole in Minecraft.</p>
+<hr>
+<p>I want you to be able to put two computers side by side and spend five minutes teaching one to open a door when the other sends it a message.</p>
+<p>And if you get curious about how that message travelled between the two computers, I want you to be able to look inside, figure it out and write your own protocol. Or build a network that spans the whole server.</p>
+<p>Or you can just open the door. It’s up to you.</p>
+<p class="signature">— lazyhat<span class="cursor" aria-hidden="true"></span></p>

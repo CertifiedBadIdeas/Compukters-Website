@@ -1,32 +1,19 @@
 @font-face{font-family:Literata;src:url(fonts/literata-latin.woff2);font-weight:300 900;font-display:swap}
 @font-face{font-family:Literata;src:url(fonts/literata-cyrillic.woff2);font-weight:300 900;font-display:swap;unicode-range:U+0400-04FF}
-@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2);font-weight:300 800;font-display:swap}
-@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2);font-weight:300 800;font-display:swap;unicode-range:U+0400-04FF}
-:root{color-scheme:dark;--green:#94dcaf;--line:#303632}
 *{box-sizing:border-box}
-body{margin:0;background:#141716;color:#dadbd3;font:400 clamp(18px,1.53vw,21px)/1.77 Literata,Georgia,serif}
-header,footer,nav,.brand{display:flex;align-items:center;gap:2rem}
-header,footer{justify-content:space-between;font:600 15px/1.5 Manrope,sans-serif;color:#b5bfb9}
-header{width:min(1090px,91vw);margin:auto;border-bottom:1px solid var(--line);padding:25px 0}
-a{text-decoration:none;color:inherit}
-article a{color:var(--green);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
-a:hover,a:focus-visible,svg,span{color:var(--green)}
-a:hover{text-decoration:underline;text-underline-offset:5px}
-.brand{font-size:21px;letter-spacing:-.7px;font-weight:800;gap:.7rem;color:#f0f2eb}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 clamp(18px,1.53vw,21px)/1.77 Literata,Georgia,serif}
+.masthead{border-bottom:1px solid var(--line)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font:600 16px/1.5 var(--sans);border-top:1px solid var(--line);padding:28px 0}
+a,article span,li::marker,code{color:var(--green)}
+a{text-underline-offset:.2em}
 main{width:min(690px,88vw);margin:clamp(50px,6.6vw,92px) auto}
-h1{font-size:clamp(44px,5vw,63px);color:#f5f2e7;font-weight:510;letter-spacing:-.045em;line-height:1.13;margin:0 0 .75em}
-h2{font:700 1.28em/1.35 Manrope,sans-serif;color:var(--green);margin:0 0 1em}
+h1{font-size:clamp(44px,5vw,63px);font-weight:510;letter-spacing:-.045em;line-height:1.13;margin:0 0 .75em}
+h2{font:700 1.28em/1.35 var(--sans);color:var(--green);margin:0 0 1em}
 ul{padding-left:1.15em;margin:0 0 1.5em}
 li{padding-left:.2em;margin-bottom:1em;text-wrap:pretty}
-li::marker{color:var(--green)}
-strong{font-weight:640;color:#f5f2e7}
-code{font:500 .88em ui-monospace,monospace;color:#ade1bf;overflow-wrap:anywhere}
+strong{font-weight:640}
+code{font:500 .88em ui-monospace,monospace;overflow-wrap:anywhere}
 p{margin:0 0 1.24em;text-wrap:pretty}
-hr{width:3.3rem;margin:2.45em 0;border:none;border-top:2px solid #53675b}
-.signature{font:600 1em Manrope,sans-serif;color:var(--green);margin:2em 0 3em}
+hr{width:3.3rem;margin:2.45em 0;border:none;border-top:2px solid var(--line)}
+.signature{font:600 1em var(--sans);color:var(--green);margin:2em 0 3em}
 .cursor{display:inline-block;width:.43em;height:.8em;margin-left:.23em;background:currentColor}
-footer{border-top:1px solid var(--line);padding:28px 0;color:#e5ebe3;font-size:17px}
-@media(max-width:740px){header{flex-direction:column;align-items:flex-start;padding:20px 0;gap:18px;width:88vw}
-nav{width:100%;justify-content:space-between;gap:8px;font-size:clamp(12px,3.55vw,15px)}
-body{line-height:1.68}
-footer{font-size:15px;gap:10px}}

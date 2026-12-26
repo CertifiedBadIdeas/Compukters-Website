@@ -3,27 +3,51 @@ layout: default
 title: Reproducible random numbers
 section: developers
 permalink: /STDLIB-SUPPORT/random/
+expected: |-
+  4
+  6
+  4
+arguments:
+  - name: from
+    body: "The smallest possible result, including this value."
+  - name: until
+    body: "The first value outside the interval. It must be greater than `from`."
 ---
 
 # Reproducible random numbers
 
-[← Guest standard library support]({{ '/STDLIB-SUPPORT/' | relative_url }})
+Use a seed to replay a game or repeat a simulation. Two generators with the same seed produce the same sequence when you make the same calls.
 
-**Status:** Supported in the current checkout, in `stdlib:core` 1.16.0. Import `kotlin.random.*`.
-The API follows [Kotlin Random](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.random/-random/)
-for the explicitly listed signatures. Collection `random`, `shuffle` and `shuffled` are not part of this addition.
-
+{% capture program %}
 ```kotlin
 import kotlin.random.*
 
 fun main() {
-    val seeded = Random(42)
-    val die = seeded.nextInt(1, 7)
-    val unit = seeded.nextDouble()
-    val bytes = seeded.nextBytes(16)
-    val inclusive = Random.nextUInt(1u..6u)
+    val dice = Random(42)
+    repeat(3) {
+        println(dice.nextInt(1, 7))
+    }
 }
 ```
+{% endcapture %}
+{% include guide/example.html source=program output=page.expected %}
+
+{% include guide/function.html signature="Random.nextInt(from: Int, until: Int): Int" params=page.arguments failure="An empty interval throws `IllegalArgumentException`." returns="An integer in the requested interval. With bounds 1 and 7, all six die faces are possible." %}
+
+## Choosing bounds
+
+- `nextInt(1, 7)` draws a die face from 1 through 6. The second argument is exclusive.
+- `nextInt(1..6)` expresses the same bounds with an inclusive range.
+- `nextDouble()` gives a fraction from zero up to, but excluding, one.
+- `nextBytes(16)` creates a buffer with 16 random bytes.
+
+## Sharing a generator
+
+`Random.Default` starts with seed zero each time the program starts. Tasks share its state. If one task draws an extra value, the next task sees a different number. Give each task its own seeded generator for independent replay.
+
+Guest Kotlin uses its own generator. The same seed can produce a different sequence on Kotlin/JVM.
+
+## Library reference
 
 ## Executable surface
 
@@ -74,21 +98,8 @@ GC and computer checkpoints without a host capability or new persistence encodin
 allocations and arithmetic use existing VM heap and instruction quotas. This is a pseudorandom source
 for simulations and gameplay, not cryptography.
 
-## Evidence and compatibility
+<a id="evidence-and-compatibility"></a>
 
-`MinimalScriptLoweringTest`, test `random compiles reproducible generators ranges and stateful dispatch`,
-compiles the resource `modules/common/compiler-k2/src/test/resources/kotlin/random/main.kt` twice and
-checks deterministic artifact bytes. `testKotlinRandomVmConformance` executes independent known-answer
-vectors/hashes, scripted rejection sources, signed/unsigned extreme ranges, floating endpoint correction,
-byte mutation/identity/errors, factory independence, Default aliases, subclass dispatch and method references
-at budgets 128 and 512. Its Rust `random.rs` harness also restores a mid-execution checkpoint for both budgets
-and compares continued execution with the original computer.
+## Compatibility
 
-`DiagnosticQueryTest`, test `random generators and extensions resolve with source and metadata inputs`,
-checks IDE diagnostics with and without attached platform sources. `PlatformMetadataCompilerTest`, test
-`abstract platform methods and accessors retain linkable dispatch slots`, protects abstract library members.
-
-This additive library version changes module content identities and dependent generated metadata. Recompile
-dependent platform modules/programs. Platform bundle/module formats, worker protocols, Runtime ABI and native
-transport/persistence schemas are unchanged; random code uses existing arithmetic, managed classes and math
-instructions. [ABI reference]({{ '/ARCHITECTURE/abi/' | relative_url }}) owns those boundaries.
+Recompile dependent programs and platform modules after updating the library. Random numbers use the existing VM arithmetic instructions.

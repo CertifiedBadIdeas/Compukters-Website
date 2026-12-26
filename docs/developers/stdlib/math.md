@@ -3,17 +3,44 @@ layout: default
 title: Portable mathematics
 section: developers
 permalink: /STDLIB-SUPPORT/math/
+expected: |-
+  1
 ---
 
 # Portable mathematics
 
-[← Guest standard library support]({{ '/STDLIB-SUPPORT/' | relative_url }})
+Import `kotlin.math.*` for scalar functions, vectors, rotations and matrices. A quarter turn around the Z axis sends the positive X direction toward positive Y.
 
-**Status:** Supported in the current checkout. Import `kotlin.math.*`; the API belongs to `stdlib:core` 1.16.0.
-The [Guest API reference]({{ '/guest-api/' | relative_url }}) owns exact signatures. These functions operate
-on Guest scalars and execute in the VM, including calls from compiled library bodies and callable references.
-They require no peripheral, JVM classpath or host capability. Programs retaining floating math instructions
-require Runtime ABI 1.16; rebuild platform and dependent library inputs to use the new module identity.
+{% capture program %}
+```kotlin
+import kotlin.math.*
+
+fun main() {
+    val turn = Rotation3d.rotationZ(PI / 2.0)
+    val x = Vector3d(1.0, 0.0, 0.0)
+    val direction = turn.transform(x)
+    println(direction.y.roundToInt())
+}
+```
+{% endcapture %}
+{% include guide/example.html source=program output=page.expected %}
+
+{% include guide/function.html signature="Double.roundToInt(): Int" failure="A `NaN` value throws `IllegalArgumentException`." returns="The nearest integer. A tie rounds toward positive infinity, so `(-1.5).roundToInt()` gives `-1`." %}
+
+## Choosing a geometry type
+
+- **Vectors** describe a position or direction. Use `normalized()` to keep the direction and remove the magnitude. A zero vector stays zero.
+- **Rectangles** describe areas on a screen. Test a point with `point in rect`.
+- **Rotations** turn a vector by an angle in radians. In `a * b`, rotation `b` acts first.
+- **Matrices** combine transformations. Use `transformPoint` for a position and `transformDirection` to ignore translation.
+
+## Rounding coordinates
+
+`round(2.5)` produces 2.0 because ties go to the even number. `2.5.roundToInt()` produces 3 because ties go toward positive infinity. Choose one rule for your whole drawing routine to keep adjacent shapes aligned.
+
+## Library reference
+
+<a id="evidence-and-maintenance"></a>
 
 ## API surface
 
@@ -221,46 +248,3 @@ if (clip.isInsideClipVolume) {
 
 Here `angle` is in radians and `screen` is a configured `GraphicalDisplay`. Normalized Y points upward;
 display Y points downward. Check positive display dimensions before mapping coordinates.
-
-## Evidence and maintenance
-
-- `testKotlinGeometryVmConformance` compiles and executes `modules/common/compiler-k2/src/test/resources/kotlin/geometry/main.kt`,
-  covering arithmetic/aliases, normalization at zero and Float extremes, rounding, half-open bounds, invalid
-  extents, dense and noncommuting matrix products, axis rotations, homogeneous point/direction lifting,
-  projection bounds, invalid parameters, explicit division, callable references and collection storage.
-  IDE `DiagnosticQueryTest` checks aliases, matrices and member completion with source and metadata-only inputs. `PlatformSignatureAliasesTest` checks signature expansion and ambiguous/cyclic rejection.
-- `testKotlinRotationsVmConformance` compiles and executes `modules/common/compiler-k2/src/test/resources/kotlin/rotations/main.kt`,
-  covering direct quaternion component access on both rotation types, axis-angle normalization/rejection, signed axis turns, noncommuting composition and matrix agreement,
-  fromTo direction mapping, deterministic opposite-vector axes, tiny/near-opposite angles (including relative
-  checks for a 1e-300 Double direction component and normal/subnormal Float components), extreme magnitudes,
-  seeded direction pairs and zero/non-finite rejection,
-  shortest arcs, tiny angles, antipodal signs, endpoint preservation, extrapolation and invalid amounts.
-  Seeded chains of 2048 rotations check unit length, transformed-vector length and Float drift against a
-  Double reference with the same Float inputs. This proves execution of the new library methods in the VM;
-  it is not a bit-for-bit JOML comparison.
-- `testKotlinMatrixShapesVmConformance` compiles and executes `modules/common/compiler-k2/src/test/resources/kotlin/matrix-shapes/main.kt`,
-  covering every new selector, dense products against scalar loops, transpose, rotations, bounds,
-  Double projections at extreme magnitudes, nominal boxes and callable references. Native matrix tests
-  cover all valid aliases, fixed costs, no managed allocations, mixed-width/old-ABI rejection and Double
-  rounding, signed zero, NaN and non-FMA behavior.
-- `testKotlinDoubleGeometryVmConformance` compiles and executes `modules/common/compiler-k2/src/test/resources/kotlin/double-geometry/main.kt`,
-  covering Double precision, normalization at zero/subnormal/maximum magnitudes, rounding, non-finite inputs,
-  vector conversions, boxed nominal identity, component-preserving quaternion conversions, rotation
-  normalization/rejection, composition, inverse and transformed vectors in both scalar widths.
-- `testKotlinMathVmConformance` compiles and executes
-  `modules/common/compiler-k2/src/test/resources/kotlin/math/main.kt` against the Rust VM. It exercises
-  every unary and binary operation in both widths, derived library bodies, integer limits, rounding
-  boundaries, NaN/infinity/signed zero, callable references and operand evaluation order.
-- `MinimalScriptLoweringTest`, `portable math compiles both widths library bodies and callable references`,
-  verifies the retained selector surface and Runtime ABI 1.16.
-- `MathInstructionsTest` covers artifact round trips, metered costs, ABI gates, register widths and initialization;
-  Rust decode/verification tests reject malformed frames and false ABI claims.
-- `host/compukter-vm/src/execution/math.rs` owns numerical implementations and their precision/edge tests.
-- IDE `CompletionQueryTest` and `DiagnosticQueryTest` cover typed math overloads, extensions and callable
-  references with both attached sources and metadata-only platform inputs.
-
-Source owners: `modules/common/guest-platform/src/platform/libraries/stdlib-core/kotlin/math`,
-`CanonicalTrustedIntrinsics`, `KotlinProjectLowering`, artifact `MathOperation`, and VM `execution/math.rs`.
-
-Related work: [#708](https://github.com/CertifiedBadIdeas/Compukters/issues/708),
-[#740](https://github.com/CertifiedBadIdeas/Compukters/issues/740).

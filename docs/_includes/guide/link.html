@@ -1,0 +1,49 @@
+<figure class="display-diagram guide-link">
+  <svg viewBox="0 0 640 224" fill="none" aria-hidden="true">
+    <defs>
+      <pattern id="link-grid-{{ include.mode }}" width="68" height="32" patternUnits="userSpaceOnUse">
+        <path d="M0 16 34 0 68 16 34 32Z" stroke="currentColor" opacity=".1"/>
+      </pattern>
+    </defs>
+    <rect width="640" height="224" fill="url(#link-grid-{{ include.mode }})"/>
+    {% if include.mode == 'cable' %}
+    {% for x in (0..1) %}
+    <g transform="translate({{ x | times: 382 | plus: 49 }} 43)">
+      <rect x="0" y="0" width="160" height="110" rx="6" fill="#789585"/>
+      <rect x="5" y="5" width="150" height="97" rx="3" fill="#c6d3bc"/>
+      {% for port in (0..1) %}
+      <g transform="translate({{ port | times: 74 | plus: 43 }} 38)">
+        <text text-anchor="middle" fill="#19312b" font-size="21">eth{{ 1 | minus: port }}</text>
+        <rect x="-24" y="12" width="48" height="37" rx="3" fill="#506359"/>
+        <path fill="#142d27" d="M-18 17h36v22H7v5H-7v-5h-11Z"/>
+        {% if port == 1 %}<path fill="#75ff9a" d="M14 13h8v6h-8Z"/>{% endif %}
+      </g>
+      {% endfor %}
+    </g>
+    {% endfor %}
+    <path d="M166 111v44q0 26 26 26h330q26 0 26-26v-44" stroke="#1b493c" stroke-width="13"/>
+    <path d="M166 111v44q0 26 26 26h330q26 0 26-26v-44" stroke="#54b58c" stroke-width="6"/>
+    {% else %}
+    <g transform="translate(46 73)">{% include guide/computer.svg %}</g>
+    <g transform="translate(432 73)">{% include guide/computer.svg %}</g>
+    {% if include.mode == 'radio' %}
+    <g stroke="currentColor" stroke-width="5" stroke-linecap="round">
+      <path d="M265 96q-15 17 0 34m-14-47q-26 30 0 60m124-47q15 17 0 34m14-47q26 30 0 60"/>
+    </g>
+    <text x="320" y="123" text-anchor="middle" font-size="30" fill="currentColor">17</text>
+    {% else %}
+    <path d="M420 99H222l12-10m-12 10 12 10" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <text x="320" y="82" text-anchor="middle" font-size="22" fill="currentColor">{{ include.payload | escape }}</text>
+    {% if include.reply %}
+    <path d="M222 131h198l-12-10m12 10-12 10" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <text x="320" y="162" text-anchor="middle" font-size="21" fill="currentColor">{{ include.reply | escape }}</text>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+    <g font-size="23" text-anchor="middle" fill="var(--ink)">
+      <text x="128" y="29">{{ include.a | default: 'A' | escape }}</text>
+      <text x="511" y="29">{{ include.b | default: 'B' | escape }}</text>
+    </g>
+  </svg>
+  <figcaption>{{ include.caption | markdownify }}</figcaption>
+</figure>

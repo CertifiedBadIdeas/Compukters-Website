@@ -1,0 +1,19 @@
+<ul class="guide-tree">
+  {% for node in include.items %}
+  <li>
+    {% if node.children %}
+    <details{% if node.open %} open{% endif %}>
+      <summary>{% include guide/icon.html name="folder" %}<code>{{ node.name | escape }}</code></summary>
+      {% if node.note %}<div class="tree-note">{{ node.note | markdownify }}</div>{% endif %}
+      {% include guide/tree.html items=node.children %}
+    </details>
+    {% else %}
+    <div class="tree-file">
+      {% include guide/icon.html name=node.icon %}
+      <code>{{ node.name | escape }}</code>
+      {% if node.note %}<div class="tree-note">{{ node.note | markdownify }}</div>{% endif %}
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 -m unittest && node --check public/site.js
+      - run: python3 -m unittest && node --check public/site.js && node --check public/theme.js && node --test test_builder.js
       - name: Read changelog and IDE palette
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,12 +32,12 @@ jobs:
           path: build/core
           sparse-checkout: docs/_data
           persist-credentials: false
-      - name: Read the immutable v0.6.0 manual
+      - name: Read the immutable v0.7.0 manual
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: CertifiedBadIdeas/Compukters
-          ref: 45d59a3634ebf810d2565198faeb0c8ca899446d
-          path: build/legacy
+          ref: 6c81a721ca2667d0467356afdae13e79015c00d8
+          path: build/stable
           sparse-checkout: docs
           persist-credentials: false
       - run: python3 guide_site.py stage
@@ -67,8 +67,8 @@ jobs:
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         if: steps.refresh.outputs.changed == 'true'
         with:
-          source: build/sources/0.6.0
-          destination: build/rendered/0.6.0
+          source: build/sources/0.7.0
+          destination: build/rendered/0.7.0
       - run: python3 guide_site.py compose
         if: steps.refresh.outputs.changed == 'true'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

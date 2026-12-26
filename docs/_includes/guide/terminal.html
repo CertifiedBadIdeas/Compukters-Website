@@ -1,0 +1,9 @@
+<div class="guide-terminal">
+  <div class="terminal-bar">{% include guide/icon.html name="terminal" %}<span>{{ include.title | default: 'Terminal' | escape }}</span></div>
+  {% for line in include.lines %}
+  <div class="terminal-line">
+    <div class="terminal-prompt"><span aria-hidden="true">&gt;</span><code>{{ line.command | escape }}</code></div>
+    {% if line.output %}<samp>{{ line.output | escape }}</samp>{% endif %}
+  </div>
+  {% endfor %}
+</div>

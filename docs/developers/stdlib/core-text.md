@@ -3,23 +3,44 @@ layout: default
 title: Core helpers, text and value conversion
 section: developers
 permalink: /STDLIB-SUPPORT/core-text/
+expected: |-
+  120
+arguments:
+  - name: radix
+    body: "A base from 2 to 36. Use the no-argument overload for decimal input."
 ---
 
 # Core helpers, text and value conversion
 
-[← Guest standard library support]({{ '/STDLIB-SUPPORT/' | relative_url }})
+Turn a line of text into a number with `trim()` and `toIntOrNull()`. The first removes surrounding whitespace. The second gives you a chance to handle bad input.
 
-* On this page
-{:toc}
+{% capture program %}
+```kotlin
+fun main() {
+    val speed = " 120 ".trim().toIntOrNull()
+    println(speed ?: 0)
+}
+```
+{% endcapture %}
+{% include guide/example.html source=program output=page.expected %}
 
-This is an executable API inventory for the current checkout. [Status and evidence policy]({{ '/STDLIB-SUPPORT/#status-and-evidence' | relative_url }}) applies to every entry. Signatures are indexed in
-the [generated Guest API reference]({{ '/guest-api/' | relative_url }}).
+## Working with input
+
+{% include guide/function.html signature="String.toIntOrNull(radix: Int): Int?" params=page.arguments failure="A base outside 2–36 throws `IllegalArgumentException`." returns="The parsed integer, or `null` for invalid digits or an out-of-range value." %}
+
+- **Separate fields.** `"left,42".split(',')` gives you two strings. A trailing comma leaves an empty last field.
+- **Read another base.** `"FF".toIntOrNull(16)` gives you 255. Pass the digits without a prefix such as `0x`.
+- **Validate a value.** Use `require(speed > 0)` after parsing a non-null speed if zero or negative values would make the operation invalid.
+
+## Choosing a helper
+
+Use `let` to compute a new value from an object. Use `apply` to configure the object and keep it. Use `repeat(4)` for a fixed number of steps, with indexes from 0 to 3.
+
+## Library reference
 
 ## Scope and iteration helpers
 
 ### Scope functions
-
-**Status:** Supported.
 
 `let`, `run`, `with`, `apply`, `also`, `takeIf`, and `takeUnless` are available without imports for supported
 Guest receiver types, including nullable references. Both receiver and receiver-free `run` are available. They
@@ -29,26 +50,54 @@ evaluate the predicate once and return the original receiver or null. Their bloc
 `EXACTLY_ONCE` contracts, allowing definite initialization inside a scope block. `repeat` has an
 `UNKNOWN` calls-in-place count because non-positive counts skip its action.
 
-**Evidence:** `testKotlinScopeVmConformance` and `MinimalScriptLoweringTest`, test `stdlib scope functions
-execute with inline receiver and nullable semantics`.
+### Result and runCatching
+
+Use `runCatching` around an operation that can throw. The receiver form makes the receiver
+available as `this` inside the block. Both forms return a `Result<T>`.
+
+```kotlin
+val parsed = "42".runCatching { toInt() }
+println(parsed.getOrElse { 0 })
+```
+
+`Result.success` and `Result.failure` wrap an existing value or exception. Check `isSuccess`
+or `isFailure` when null is a valid result. Both a successful null and a failure yield null
+from `getOrNull()`. Only a failure has an `exceptionOrNull()`, and `getOrThrow()` rethrows
+that same exception.
+
+Use `getOrDefault` for a fixed fallback, `getOrElse` for a computed fallback and `fold` to
+handle both outcomes. `onSuccess` and `onFailure` return the original result. Exceptions
+thrown by these callbacks propagate. Use `map` to transform a success or `recover` to supply
+a value after a failure. Their `mapCatching` and `recoverCatching` variants capture exceptions
+from the transformation itself.
+
+Guest `Result<out T>` is a sealed interface. Assigning a result to a wider type keeps
+the same instance. A failure inferred as `Result<Nothing>` can be used as a `Result<String>`.
+
+```kotlin
+val answer = Result.success(42)
+val number: Result<Number> = answer
+check(number === answer)
+check(number == Result.success<Number>(42))
+```
+
+Successes compare by value and failures by exception. A successful exception differs from
+a failure carrying that exception. Equal results have equal hash codes, including when
+viewed through different type arguments. A successful null has hash code zero.
+
+Only Guest exceptions thrown inside the
+`runCatching` block are captured. VM termination remains outside Guest exception handling.
 
 ### Iteration helpers
-
-**Status:** Supported.
 
 `Iterable<T>.forEach` and `forEachIndexed` visit elements in order without creating a result collection;
 `forEachIndexed` starts at index zero. Import `kotlin.collections.*` for these iterable helpers.
 `repeat(times)` is available without an import, calls its action with indexes from zero to `times - 1`, and
 does nothing for non-positive counts. Direct lambdas are inline and support non-local returns.
 
-**Evidence:** `testKotlinScopeVmConformance` and `MinimalScriptLoweringTest`, test `stdlib scope functions
-execute with inline receiver and nullable semantics`.
-
 ## Preconditions
 
 ### Preconditions and explicit failure
-
-**Status:** Supported.
 
 `require` throws `IllegalArgumentException`; `check` and `error(String): Nothing` throw
 `IllegalStateException`. Both Boolean preconditions accept inline lazy `() -> Any` messages, matching the
@@ -56,12 +105,6 @@ stdlib signature. The body runs once on failure, then its result converts throug
 body and conversion exceptions propagate unchanged. Successful conditions evaluate neither the body nor the
 conversion. `returns() implies value` enables caller null/type smart casts after successful
 `require`/`check`; lazy-message callbacks have an `AT_MOST_ONCE` contract. `Any` is non-null; use a nullable value's `toString()` explicitly for a nullable message.
-
-**Evidence:** `assertions and exhaustive reference when share exceptions for vm execution`
-(`testKotlinExceptionsVmConformance`) and `toString dispatch and lazy Any messages preserve values and effects
-for vm execution` (`testKotlinToStringVmConformance`).
-
-**Related work:** [#683](https://github.com/CertifiedBadIdeas/Compukters/issues/683)
 
 ## Strings and parsing
 
@@ -90,24 +133,7 @@ matches; an empty old String inserts at every UTF-16 boundary. Replacement check
 before allocation and materializes through one sized `CharArray`; both splitting and replacement respect
 managed heap quotas. Regex, case-insensitive operations and multiple-delimiter overloads remain unavailable.
 
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-tests `shell language subset lowers control flow scalars strings and raw terminal calls` and `String compareTo
-and ordering operators lower UTF-16 order for vm conformance`, with VM scenario
-`testKotlinStringCompareVmConformance`; test `text stdlib preserves UTF16 cleanup search extraction and
-transformations` with VM scenario `testKotlinTextStdlibVmConformance`; also
-[`text_tests.rs`](https://github.com/CertifiedBadIdeas/Compukter-VM/blob/main/src/execution/text_tests.rs),
-tests `string_content_operations_use_kotlin_utf16_semantics`,
-`string_concat_selects_utf16_for_bmp_and_surrogate_code_units`, and
-`string_substring_preserves_full_identity_and_freshens_proper_ranges`, plus `MinimalScriptLoweringTest`, test
-`primitive char array lowers deterministically for exact utf16 materialization`, exercised by
-`testKotlinSubsetVmConformance` for the text helpers and integer parsing.
-
-**Related work:** #676
-
 ### Text building, sizing and iteration
-
-**Status:** Supported.
 
 `StringBuilder(capacity: Int = 16)` owns a growable `CharArray`; the `StringBuilder(content: String)` factory
 initializes it from text. `length`, indexed `get`/`set`, `capacity()`, `ensureCapacity`, `setLength`, `clear`,
@@ -139,13 +165,7 @@ materializes an immutable String independently of the receiver's `toString` impl
 replacement and delimiter-relative `substringBefore`/`substringAfter` remain String operations.
 The receiver/result contracts follow [Kotlin stdlib](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/).
 
-**Evidence:** `MinimalScriptLoweringTest`, test `text stdlib preserves UTF16 cleanup search extraction and
-transformations`, executed by `testKotlinTextStdlibVmConformance`; IDE test `text builders iteration sizing and
-numeric parsing resolve with source and metadata inputs`.
-
 ### Integer parsing
-
-**Status:** Supported.
 
 `toByte`, `toShort`, `toInt`, `toLong`, `toUByte`, `toUShort`, `toUInt`, `toULong` and their `OrNull` variants
 accept decimal text or an explicit radix from 2 through 36. Digits and letters are ASCII, case-insensitive;
@@ -154,17 +174,12 @@ forms accept `+` but reject `-`, including `-0`. Overflow returns null for `OrNu
 `NumberFormatException` for ordinary forms. Invalid radices always throw `IllegalArgumentException`,
 including on empty input. `NumberFormatException` derives from `IllegalArgumentException`.
 
-**Evidence:** the same text conformance test exercises signed minima/maxima, unsigned maxima, overflow,
-radices, signs, malformed text and exception types.
-
 Floating-point parsers, regex, locale-sensitive conversion, Unicode category APIs and general formatting
 are outside this inventory. [Mathematics](math.md) owns `kotlin.math`. Primitive operators and conversions are listed under [numeric semantics]({{ '/KOTLIN-SUPPORT/primitives/' | relative_url }}).
 
 ## Value text and hashing
 
 ### `toString()` for supported Guest values
-
-**Status:** Supported.
 
 Direct calls, string templates, and `String.plus` share the conversion path. All twelve primitive types use
 their canonical scalar conversion, including unsigned decimal formatting; String returns itself, Unit becomes
@@ -176,19 +191,10 @@ identity is stable while live and contains no host address. Conversion and conca
 once in source order and remain sliceable under allocation/GC quotas. Generated data-class/enum methods remain
 subject to the [object-model boundary](../kotlin/objects.md).
 
-**Evidence:** `toString dispatch and lazy Any messages preserve values and effects for vm execution`
-(`testKotlinToStringVmConformance`, 64 KiB heap with repeated allocation), `source library generic functions
-and classes specialize in consumer` (`testKotlinGenericLibraryVmConformance`), native
-`reference_default_string_conversion_handles_null_unicode_and_tiny_slices` and
-`reference_string_conversion_requires_abi_1_10_and_a_reference_operand`, and IDE test `toString and Any lazy
-assertion messages share canonical IDE semantics`. New reference-default conversions and root-method
+New reference-default conversions and root-method
 inheritance require Runtime ABI 1.10.
 
-**Related work:** [#683](https://github.com/CertifiedBadIdeas/Compukters/issues/683)
-
 ### `hashCode()` for supported Guest values
-
-**Status:** Supported.
 
 Int and Char use their values, Long folds high/low bits, Boolean uses 1231/1237; Float hashes canonical NaN
 bits and Double folds canonical 64-bit NaN bits, both distinguishing signed zero. String hashes UTF-16 content
@@ -201,15 +207,7 @@ singleton identity. Supported data-class primary-constructor properties combine 
 properties. Supported array properties use element hashes with initial value one and null zero; ordinary
 arrays use identity. This does not add Set/Map or complete generated data-class/enum support.
 
-**Evidence:** `hashCode values and virtual dispatch preserve equality and effects for vm execution`
-(`testKotlinHashCodeVmConformance`, 64 KiB heap and repeated allocation), `source library generic functions
-and classes specialize in consumer` (`testKotlinGenericLibraryVmConformance`), artifact tests `value hash
-requires ABI 1 11 matching source and I32 destination` and `value and string hashes encode canonical forms and
-fixed costs`, native `value_hash` tests, and IDE test `toString and Any lazy assertion messages share
-canonical IDE semantics` with hashCode diagnostics/completion. Typed value hashing requires Runtime ABI 1.11;
+Typed value hashing requires Runtime ABI 1.11;
 the nullable extension belongs to `stdlib:core` 1.7.0.
 
-**Related work:** [#684](https://github.com/CertifiedBadIdeas/Compukters/issues/684)
-
-Scope, assertion and `buildString` contract evidence: `testKotlinContractsVmConformance`.
 Both `buildString` overloads invoke their builder action `EXACTLY_ONCE` on normal completion.

@@ -19,24 +19,19 @@ function downloads(rows) {
   const picker = node("select");
   picker.setAttribute("aria-label", t("Compukters release", "Версия Compukters"));
   for (const row of rows) picker.add(new Option("Compukters " + row.version, row.version));
-  $("#current").textContent = " · v" + rows[0].version;
   function show() {
     const row = rows[picker.selectedIndex];
     const builds = Object.entries(row.builds).map(([v, url]) => link("Minecraft " + v + " ↓", url));
     $("#builds").replaceChildren(picker, ...builds, link(t("Release notes ↗", "Что нового ↗"), row.url));
-    $("#sdk").hidden = !row.sdk;
-    if (row.sdk) {
-      $("#sdk").href = row.sdk;
-      $("#sdk").textContent = t("SDK for ", "SDK для ") + row.version + " ↓";
-    }
   }
   $("#builds").append(picker);
   picker.onchange = show;
   show();
+  return picker;
 }
 
 function catalog(rows, builds, known) {
-  const search = $("input"), mc = $("#mc"), core = $("#core");
+  const search = $('input[type="search"]'), mc = $("#mc"), core = $("#core");
   for (const value of new Set(builds.flatMap(c => Object.keys(c.builds)))) mc.add(new Option("Minecraft " + value, value));
   for (const value of new Set(builds.map(c => c.version))) core.add(new Option("Compukters " + value, value));
   function refresh() {
@@ -56,6 +51,12 @@ function catalog(rows, builds, known) {
       actions.append(link("JAR ↓", row.files.production.url), guide);
       article.append(node("span", "v" + row.version, "version"), node("h3", row.display),
         node("p", "Minecraft " + row.minecraft + " · NeoForge\n" + t("Built with ", "Сборка под ") + "Compukters " + row.core), actions);
+      const requirements = row.dependencies
+        .filter(dep => dep.type === "required" && !["minecraft", "neoforge", "compukters"].includes(dep.modId))
+        .map(dep => dep.modId + " " + dep.versionRange);
+      if (requirements.length) {
+        article.insertBefore(node("p", t("Requires ", "Требуется ") + requirements.join(", ")), actions);
+      }
       list.append(article);
     }
     if (!seen.size) list.append(node("p", rows.length ? t("No matching addons.", "Нет подходящих аддонов.") : t("No addon releases yet.", "Пока нет выпусков.")));
@@ -143,10 +144,16 @@ async function start({addon, catalog: snapshot}) {
     return;
   }
   const data = await fetch(snapshot || "index.json", {cache: "no-cache"}).then(response => response.json());
-  downloads(data.core);
   const known = new Map(data.addons.map(row => [row.id, row.display]));
-  catalog(data.addons, data.core, known);
+  let update;
+  if ($("#builder")) {
+    update = buildPicker(downloads(data.core), data.core, data.addons);
+  } else {
+    catalog(data.addons, data.core, known);
+    update = rows => catalog(rows, [], known);
+  }
   $("#status").hidden = true;
+  if (location.hash === "#builder") $("#builder")?.scrollIntoView();
   const rows = await live;
   if (!rows) return;
   for (const row of rows) {
@@ -155,7 +162,7 @@ async function start({addon, catalog: snapshot}) {
     row.compatible = data.core.filter(c => row.minecraft in c.builds && supported(c.version, range)).map(c => c.version);
   }
   // Existing filters retain their selections when the fresh response arrives.
-  catalog(rows, [], known);
+  update(rows);
 }
 
 start(document.currentScript.dataset).catch(() => {
@@ -163,14 +170,3 @@ start(document.currentScript.dataset).catch(() => {
   $("#status").textContent = t("The catalog could not be loaded. ", "Не удалось загрузить каталог. ");
   $("#status").append(link(t("Open GitHub releases ↗", "Релизы на GitHub ↗"), "https://github.com/CertifiedBadIdeas/Compukters/releases"));
 });
-
-const closeLetter = $("#letter .again");
-if (closeLetter) {
-  closeLetter.hidden = false;
-  closeLetter.addEventListener("click", () => {
-    const letter = closeLetter.closest("details");
-    letter.open = false;
-    letter.querySelector("summary").focus({preventScroll: true});
-    $("#letter").scrollIntoView();
-  });
-}

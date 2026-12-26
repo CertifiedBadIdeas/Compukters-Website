@@ -1,0 +1,13 @@
+      <path d="m-15 80 114 28 75-38-113-26Z" fill="#132c27" opacity=".18"/>
+      <path d="M0 0 51-26 159-2 108 24Z" fill="#dbe4c9"/>
+      <path d="m108 24 51-26v80l-51 26Z" fill="#788d7c"/>
+      <g transform="matrix(1 .222 0 1 0 0)">
+        <path fill="#afbfaa" d="M0 0h108v80H0z"/>
+        <path fill="#d1d9bf" d="M3 3h102v73H3z"/>
+        <path fill="#52685f" d="M10 9h88v49H10z"/>
+        <path fill="#112d28" d="M14 13h80v41H14z"/>
+        <path d="m24 24 8 7-8 7m13 1h12" stroke="#99f2ae" stroke-width="4"/>
+        <path d="M12 67h49" stroke="#67786a" stroke-width="4"/>
+        <path d="M86 67h10" stroke="#268861" stroke-width="6"/>
+      </g>
+      <path d="M117 41 150 24m-33 25 33-17m-33 25 33-17m-33 25 33-17" stroke="#42584f" stroke-width="4"/>

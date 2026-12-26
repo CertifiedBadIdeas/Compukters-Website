@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#11151d">
     <meta name="description" content="{{ page.description | default: site.description | escape }}">
     <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/compukters-icon.svg' | relative_url }}">
@@ -12,46 +11,53 @@
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
+    {% assign topics = site.data.navigation | where: 'area', 'docs' %}
+    {% assign sections = topics %}
+    {% if page.section == 'tutorials' or page.section == 'contributors' %}
+      {% assign sections = site.data.navigation | where: 'id', page.section %}
+    {% endif %}
+    {% assign current = nil %}
+    {% for section in sections %}
+      {% if page.url == section.url %}{% assign current = section %}{% endif %}
+      {% for group in section.groups %}
+        {% for item in group.items %}
+          {% if page.url == item.url %}{% assign current = section %}{% endif %}
+          {% for child in item.children %}
+            {% if page.url == child.url %}{% assign current = section %}{% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% endfor %}
+    {% endfor %}
     <header class="site-header">
       <div class="header-inner">
-      <a class="brand" href="{{ '/' | relative_url }}" aria-label="Compukters documentation home">
-        <span class="brand-mark" aria-hidden="true">
-          <img class="brand-icon" src="{{ '/assets/images/compukters-icon.svg' | relative_url }}" alt="">
-        </span>
-        <span>Compukters</span>
-      </a>
-      <nav class="site-nav" aria-label="Documentation navigation">
-        {% for audience in site.data.navigation %}
-        <a data-nav-fallback href="{{ audience.url | relative_url }}">{{ audience.title | escape }}</a>
-        <button class="nav-trigger" type="button" data-nav-open="{{ audience.id }}" data-current="{% if page.section == audience.id %}true{% else %}false{% endif %}"
-          aria-controls="wiki-menu" aria-haspopup="dialog" aria-expanded="false" hidden>
-          {{ audience.title | escape }}<span class="nav-chevron" aria-hidden="true"></span>
-        </button>
-        {% endfor %}
-      </nav>
-      <a class="repository-link" href="https://github.com/{{ site.repository }}">GitHub <span aria-hidden="true">↗</span></a>
+        <nav class="site-nav" aria-label="Documentation navigation">
+          <a href="{{ '/WIKI/' | relative_url }}">Compukters Docs</a>
+          <button class="nav-trigger" type="button" data-nav-open="{% if current.area == 'docs' %}{{ current.id }}{% else %}start{% endif %}"
+            aria-controls="wiki-menu" aria-haspopup="dialog" aria-expanded="false" hidden>
+            All sections<span class="nav-chevron" aria-hidden="true"></span>
+          </button>
+        </nav>
+        <div class="editions"></div>
       </div>
+      {% include wiki-menu.html %}
     </header>
-    {% include wiki-menu.html %}
-    {% assign audience = nil %}
-    {% if page.section %}{% assign audience = site.data.navigation | where: 'id', page.section | first %}{% endif %}
-    <main id="main-content" class="page-shell{% if audience or page.url == '/WIKI/' %} has-sidebar{% endif %}" tabindex="-1">
-      {% if audience or page.url == '/WIKI/' %}{% include wiki-sidebar.html %}{% endif %}
+    <main data-area="{{ current.area | default: 'docs' }}" id="main-content" class="page-shell{% if page.url == '/WIKI/' %} docs-home{% endif %}{% if current %} has-sidebar{% endif %}" tabindex="-1">
+      {% if current %}{% include wiki-sidebar.html %}{% endif %}
       <article class="content{% if page.url == '/' %} home-content{% endif %}">
-        {% unless page.url == '/' %}
+        {% unless page.url == '/' or page.url == '/WIKI/' %}
         <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="{{ '/WIKI/' | relative_url }}">Wiki</a>
-          {% if audience and page.url != audience.url %}<a href="{{ audience.url | relative_url }}">{{ audience.title | escape }}</a>{% endif %}
-          {% unless page.url == '/WIKI/' %}<span aria-current="page">{{ page.title | escape }}</span>{% endunless %}
+          <a href="{{ '/WIKI/' | relative_url }}">Compukters Docs</a>
+          {% if current and page.url != current.url %}<a href="{{ current.url | relative_url }}">{{ current.title | escape }}</a>{% endif %}
+          <span aria-current="page">{{ page.title | escape }}</span>
         </nav>
         {% endunless %}
         {{ content }}
       </article>
     </main>
     <footer class="site-footer">
-      <span>Compukters is open-source software licensed under Apache-2.0.</span>
+      <span>Compukters · CertifiedBadIdeas</span>
       <nav aria-label="Project links">
-        <a href="{{ '/WIKI/' | relative_url }}">Wiki</a>
+        <a href="{{ '/WIKI/' | relative_url }}">Compukters Docs</a>
         <a href="{{ '/CHANGELOG/' | relative_url }}">Changelog</a>
         <a href="https://github.com/{{ site.repository }}">Source and releases</a>
       </nav>

@@ -4,7 +4,7 @@
   const letter = document.querySelector("#full-letter");
   const turtle = document.querySelector(".turtle");
   const nest = document.querySelector(".nest");
-  const list = document.querySelector("#list");
+  const list = document.querySelector(".gallery");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let roaming = false;
   let frame, patrol, arrival, card, previousCard;
@@ -50,11 +50,11 @@
     const width = document.documentElement.clientWidth;
     const height = innerHeight;
     const story = letter.getBoundingClientRect();
-    const catalog = list.getBoundingClientRect();
+    const gallery = list.getBoundingClientRect();
     const size = width < 760 ? 32 : 42;
-    const cards = catalog.top >= height || catalog.bottom <= 0 ? [] : Array.from(list.children).filter(item => {
+    const cards = gallery.top >= height || gallery.bottom <= 0 ? [] : Array.from(list.children).filter(item => {
       const box = item.getBoundingClientRect();
-      return item.matches("article") && box.top >= 0 && box.top < height - 60;
+      return item.matches("a") && box.top >= 0 && box.top < height - 60;
     });
     if (cards.length) {
       if (!cards.includes(card)) {
@@ -70,14 +70,14 @@
     clearTimeout(patrol);
     patrol = null;
     card = null;
-    // Keep the text column and the download controls clear while following the reader.
+    // Keep the text column and gallery links clear while following the reader.
     const progress = Math.min(1, Math.max(0, (height / 2 - story.top) /
-      Math.max(1, catalog.top - story.top)));
+      Math.max(1, gallery.top - story.top)));
     const byQuarry = width > 760 && story.bottom > height;
     const gutter = (width - list.offsetWidth) / 2;
     const x = byQuarry ? story.left - 34 : gutter / 2;
     const travelSize = byQuarry ? size : Math.min(size, gutter - 1);
-    const y = Math.min(height - 30, height * (.32 + .45 * progress), catalog.bottom + height * .8);
+    const y = Math.min(height - 30, height * (.32 + .45 * progress), gallery.bottom + height * .8);
     move(x, story.top > height ? height + size : y, travelSize, 460);
   }
 
@@ -102,6 +102,16 @@
   reduced.addEventListener("change", recall);
   addEventListener("scroll", schedule, {passive: true});
   addEventListener("resize", schedule);
-  new MutationObserver(schedule).observe(list, {childList: true});
   if (letter.open) leave();
 })();
+
+const closeLetter = document.querySelector("#letter .again");
+if (closeLetter) {
+  closeLetter.hidden = false;
+  closeLetter.addEventListener("click", () => {
+    const letter = closeLetter.closest("details");
+    letter.open = false;
+    letter.querySelector("summary").focus({preventScroll: true});
+    document.querySelector("#letter").scrollIntoView();
+  });
+}

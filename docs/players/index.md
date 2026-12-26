@@ -1,19 +1,27 @@
 ---
 layout: default
-title: Player guides
-description: Install Compukters and build useful automation inside Minecraft.
-section: players
+title: "Getting started"
 permalink: /PLAYERS/
 ---
 
-# Player guides
+# Getting started
 
-Start with a computer and a small Kotlin program, then connect it to signals, displays, or optional integrations.
-The in-game IDE is the main authoring path; the terminal also includes an editor and compiler.
+Start with a single computer in Creative. You can write your first program with the base mod alone.
 
-{% include audience-guide.html audience='players' %}
+## Open a terminal
 
-## When you need more detail
+Compukters does not currently provide a survival recipe. In a creative world, open the **Compukters** creative tab and
+take a **Compukter**, or run:
 
-The [programming guide]({{ '/PROGRAMMING/' | relative_url }}) explains projects and execution. The
-[developer guides]({{ '/DEVELOPERS/' | relative_url }}) include the language support matrices and API reference.
+```text
+/give @s compukters:compukter
+```
+
+Place the block and use it with an empty hand. Its terminal opens and the built-in shell displays a `>` prompt after the
+computer boots. Run `help` to see the currently available shell commands.
+
+## Try a command
+
+Type `cmatrix` and press **Enter**. A stream of green symbols should fill the terminal. Press **Ctrl+C** to stop it. When the `>` prompt returns, you are ready to write a program.
+
+[Installation and requirements]({{ '/GETTING-STARTED/' | relative_url }}) · [Run your first Kotlin program]({{ '/PLAYERS/first-program/' | relative_url }})

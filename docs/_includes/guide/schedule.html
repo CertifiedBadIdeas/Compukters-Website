@@ -1,0 +1,15 @@
+<figure class="guide-schedule">
+  <table>
+    <caption class="guide-label">Task execution</caption>
+    <thead><tr><th scope="col">#</th>{% for lane in include.lanes %}<th scope="col">{{ lane | escape }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for step in include.steps %}
+      <tr>
+        <th scope="row">{{ forloop.index }}</th>
+        {% for state in step.states %}<td><span class="guide-label" data-state="{{ state | escape }}">{{ state | escape }}</span></td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <ol>{% for step in include.steps %}<li>{{ step.note | markdownify }}</li>{% endfor %}</ol>
+</figure>

@@ -3,23 +3,55 @@ layout: default
 title: Collections and iterable operations
 section: developers
 permalink: /STDLIB-SUPPORT/collections/
+expected: |-
+  27
+arguments:
+  - name: transform
+    body: "A function applied to each element. Return `null` to discard that element."
 ---
 
 # Collections and iterable operations
 
-[← Guest standard library support]({{ '/STDLIB-SUPPORT/' | relative_url }})
+Use a list to keep readings in order. With `mapNotNull` you can parse a whole list and keep just the valid readings in one pass.
 
-* On this page
-{:toc}
+{% capture program %}
+```kotlin
+import kotlin.collections.*
 
-This is an executable API inventory for the current checkout. [Status and evidence policy]({{ '/STDLIB-SUPPORT/#status-and-evidence' | relative_url }}) applies to every entry. Signatures are indexed in
-the [generated Guest API reference]({{ '/guest-api/' | relative_url }}).
+fun main() {
+    val lines = listOf(
+        "12", "offline", "27"
+    )
+    val readings = lines.mapNotNull {
+        it.toIntOrNull()
+    }
+    val hot = readings.firstOrNull {
+        it > 20
+    }
+    println(hot ?: 0)
+}
+```
+{% endcapture %}
+{% include guide/example.html source=program output=page.expected %}
+
+{% include guide/function.html signature="fun <T, R : Any> Iterable<T>.mapNotNull(transform: (T) -> R?): List<R>" params=page.arguments returns="A list of the remaining results in their original order. Here the readings are `12` and `27`." %}
+
+## Choosing a collection
+
+- **List** keeps the order and duplicates. Use `filter` to select items or `map` to convert each one.
+- **Set** keeps one copy of each distinct value. Use `toSet()` to collect unique device names.
+- **Map** connects a key to a value. Use it to look up the latest reading by device name. Its `keys` and `values` views reflect later changes.
+- **Sequence** processes items on demand. Start with `asSequence()` and finish with `firstOrNull` if you only need one match.
+
+## Keeping a snapshot
+
+A read-only view can still reflect changes to the underlying list. Call `toList()` before updating the source if you need the earlier contents. This copies the list structure. Objects inside it are still shared.
+
+## Library reference
 
 ## Immutable enum entries
 
-**Status:** Supported for admitted stateless Guest enum classes.
-
-`EnumType.entries` returns `kotlin.enums.EnumEntries<E>`, an invariant type implementing read-only
+For a stateless Guest enum, `EnumType.entries` returns `kotlin.enums.EnumEntries<E>`, an invariant type implementing read-only
 `List<E>`. Elements retain declaration order and enum singleton identity. Every read for the same type
 returns the same collection, including reads across a separately compiled platform or addon library.
 Empty enums have a shared empty collection per type. The private backing array never escapes;
@@ -34,30 +66,16 @@ and backing array allocate during enum cache initialization; repeated `entries` 
 The collection follows the List equality, hashing and text rules below; other generated enum methods retain
 their existing support limits.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `enum entries preserve ordered singleton references and
-collection identity`, executed by `testKotlinEnumEntriesVmConformance` for project, platform and addon types.
-`PlatformMetadataCompilerTest` covers generated getter identities; `CompletionQueryTest` and
-`DiagnosticQueryTest` cover IDE source and metadata inputs.
-
 ## Lists and selection
 
 ### `Iterable<T>` search and predicate operations
-
-**Status:** Supported.
 
 `contains` / `in`, `indexOf`, and `lastIndexOf` traverse any iterable, including a user-defined one. `any`,
 `all`, and `none` use `iterator()` and stop when the result is known. Callback overloads are inline and admit
 non-local returns. Empty iterables return `false`, `true`, and `true`, respectively. These operations work
 through `Iterable<Int>` and `Iterable<Any>` references.
 
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-test `list Int covariance to Any preserves the list and boxes reads`, executed by
-`testKotlinListAnyVmConformance`.
-
 ### Strict first-element selection
-
-**Status:** Supported.
 
 `Iterable<T>.first`, with or without a typed predicate, returns the first selected element, including null for
 nullable element types. Empty or unmatched selection throws `NoSuchElementException`, a normal Guest subclass
@@ -65,12 +83,7 @@ of `RuntimeException`. Predicates stop at the first match; inline predicates sup
 `find(predicate)` aliases `firstOrNull(predicate)`. Available in `stdlib:core` 1.8.0 without a Runtime ABI
 change.
 
-**Evidence:** `collection first preserves nullable values and throws only on absence`, executed by
-`testKotlinProviderDefaultsVmConformance`.
-
 ### Nullable element selection
-
-**Status:** Supported.
 
 `Iterable<T>.firstOrNull` and `lastOrNull`, with or without a predicate, return the selected element or null
 when empty or unmatched. `firstOrNull(predicate)` stops at the first match; `Iterable.lastOrNull(predicate)`
@@ -80,21 +93,13 @@ non-local returns from direct lambdas. `List<T>.getOrNull(index)` returns null f
 indexes. Results from `Int` elements are `Int?`; nullable elements retain their stored references, including
 Int boxes. These are imported `kotlin.collections` extensions.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `collection nullable selection preserves traversal values and
-identity`, executed by `testKotlinCollectionSelectionVmConformance` with bounded slices.
-
 ### Iterable accumulation
-
-**Status:** Supported.
 
 `Iterable<T>.fold(initial: R, operation: (R, T) -> R)` accumulates in iteration order, calling the operation
 once per element. Empty iterables return the initial value unchanged. Element and accumulator types specialize
 independently, including nullable references, `Int?`, and supported Guest classes. Generic callers can forward
 the operation with their instantiated types. Like other Guest higher-order helpers, callback overloads are
 inline and support non-local returns from direct lambdas.
-
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable fold specializes independent element and accumulator
-types`, executed by `testKotlinFoldVmConformance` with bounded slices.
 
 ### Numeric sums
 
@@ -112,9 +117,6 @@ Selectors run exactly once per visited element, in iteration order, without an i
 Empty inputs invoke no selector. Iterator/selector exceptions propagate, and direct inline lambdas
 support non-local returns. The receiver is evaluated once. Arrays and sequences do not acquire
 these iterable extensions automatically; this entry describes `Iterable` APIs.
-
-**Evidence:** `MinimalScriptLoweringTest`, test `numeric iterable sums preserve types order overflow
-and selector exits`, executed by `testKotlinSumsVmConformance` with the pinned Rust VM and bounded slices.
 
 ### Read-only `Collection<T>` and `List<T>`
 
@@ -138,29 +140,15 @@ implement them. Searches use the supported `==` semantics and return the first o
 boxes or null. Nullable lists widen to `List<Any?>` without copying; reads and searches preserve null and use
 value equality. Non-null lists also widen to `List<Any?>`.
 
-**Evidence:** `testKotlinNullableCollectionsVmConformance`, test `nullable Int and collection elements
-preserve values and nulls`. Extension functions are Guest `kotlin.collections` declarations and require
+Extension functions are Guest `kotlin.collections` declarations and require
 imports. List factories accept [spread arguments](../kotlin/functions.md#named-and-vararg-arguments). The lazy sequence subset is described below. Hash maps and
 sets have the separate supported subset below.
 Generic list implementations are distributed as source bodies in the hybrid `stdlib:core` module, alongside
 ordinary precompiled library implementations.
 
-**Evidence:**
-[`MinimalScriptLoweringTest`](https://github.com/CertifiedBadIdeas/Compukters/blob/dev/modules/common/compiler-k2/src/test/kotlin/ru/lazyhat/compukters/compiler/worker/k2/MinimalScriptLoweringTest.kt),
-tests `read only lists retain typed Int String and guest references`, `list index outside bounds compiles to
-trapped array access`, `list iterator resumes across quota slices`, `list Int covariance to Any preserves the
-list and boxes reads`, and `spread arguments preserve order copies and typed elements`; VM tasks
-`testKotlinVarargSpreadVmConformance`, `testKotlinListVmConformance`, `testKotlinListAnyVmConformance`, `testKotlinListAnyQuotaVmConformance`,
-`testKotlinListBoundsVmConformance`, and `testKotlinListQuotaVmConformance`.
-
-**Related work:** [#656](https://github.com/CertifiedBadIdeas/Compukters/issues/656),
-[#581](https://github.com/CertifiedBadIdeas/Compukters/issues/581)
-
 ## Mutation and transformation
 
 ### Primitive list specializations
-
-**Status:** Supported.
 
 `List<T>`, `MutableList<T>`, and `ArrayList<T>` support all twelve primitive element types. Non-null storage
 uses the corresponding primitive array, including compact byte/short arrays. The list stores its
@@ -188,13 +176,6 @@ and `List<T?>` / `List<Any?>` views without copying the list. Generic floating e
 equate NaNs and distinguish signed zeros, while direct primitive floating equality retains IEEE behavior. The
 existing 256 class/function specialization limits still apply. Available in `stdlib:core` 1.9.0.
 
-**Evidence:** `primitive lists preserve storage mutation nullable and Any views` inspects every backing array
-and executes four programs through `testKotlinMutableListVmConformance`. The same task runs
-`mutable ArrayList preserves growth mutation and read only views`, covering spare capacity,
-local aliases, returned lists, helper chains, index snapshots, checked fallback for structural changes,
-negative indices, explicit setter results, primitive and
-mixed nullable storage, lazy defaults, extreme integers and the identity of nullable elements.
-
 ### Mutable lists
 
 **Status:** Partial.
@@ -215,10 +196,6 @@ list, including when empty. `List(size) { index -> ... }` and `MutableList(size)
 initializer once per index from zero upwards. Negative sizes fail before the first callback. Use
 `toMutableList()` to copy a collection. The collection constructor, `listIterator` and `subList` remain unavailable.
 
-**Evidence:** `MinimalScriptLoweringTest`, tests `mutable ArrayList preserves growth mutation and read only
-views` and `mutable list element types remain invariant`; `testKotlinMutableListVmConformance` executes
-mutation, failure, and heap quota scenarios with bounded slices.
-
 ### Copying and bulk changes
 
 Import `kotlin.collections.*` to use these Guest extensions.
@@ -236,14 +213,7 @@ Import `kotlin.collections.*` to use these Guest extensions.
   Each operation reports whether it changed the receiver. Self-removal clears the receiver and
   self-retention leaves it unchanged. An exception in a callback preserves earlier changes.
 
-**Evidence:** `MinimalScriptLoweringTest` executes `mutable ArrayList preserves growth mutation and read only views`
-through `testKotlinMutableListVmConformance`. It covers spread arguments, nullable values, references,
-self-insertion, size and position errors, and predicate removal. The hash collection scenario below covers
-set copies, duplicate membership and wider destinations.
-
 ### Iterable transformation
-
-**Status:** Supported.
 
 `Iterable<T>.map(transform: (T) -> R): List<R>` creates a new list, invoking the transform exactly once per
 element in iteration order. Empty inputs return an empty list without invoking it. Element and result types
@@ -255,12 +225,7 @@ keeps the general growing path. Both traverse once and preserve element order an
 implementation uses public `ArrayList<R>` and existing VM memory quotas; input lists remain unchanged unless
 modified by the transform. Both overloads are inline and support non-local returns from direct lambdas.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable map preserves order independent types and nullable
-identity`, executed by `testKotlinMapVmConformance`.
-
 ### Non-null transformation
-
-**Status:** Supported.
 
 `fun <T, R : Any> Iterable<T>.mapNotNull(transform: (T) -> R?): List<R>` invokes the transform once per
 element in iteration order, including nullable inputs, and appends only non-null results to a new growing
@@ -271,12 +236,7 @@ intermediate mapped list. Transform and selection occur together for each elemen
 has different side-effect ordering from a separate `map` followed by `filter`. It is inline and supports
 non-local returns from direct lambdas.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable mapNotNull preserves traversal narrowing and
-identity`, executed by `testKotlinMapNotNullVmConformance`.
-
 ### Iterable filtering
-
-**Status:** Supported.
 
 `Iterable<T>.filter(predicate: (T) -> Boolean): List<T>` creates a new list of matching elements in iteration
 order. Each element reaches the predicate once, including null values; empty inputs do not invoke it.
@@ -285,12 +245,7 @@ Duplicate matches remain duplicated. Filtering retains the original element type
 identity is preserved. Generic callers can forward predicates, and the result uses public `ArrayList<T>` with
 VM allocation quotas. The imported extension is inline and supports non-local returns from direct lambdas.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable filter preserves traversal nullable elements and
-identity`, executed by `testKotlinFilterVmConformance`.
-
 ### Destination collection operations
-
-**Status:** Supported.
 
 `mapTo`, `filterTo` and `mapNotNullTo` append results to a caller-supplied `MutableCollection` in iteration
 order and return the same destination with its concrete type preserved. Existing contents are retained; empty
@@ -302,12 +257,7 @@ allocate no intermediate result list; destination growth, transforms and iterati
 Programs explicitly call `clear()` before refilling a reusable buffer; clearing removes references while
 retaining backing capacity. Use a separate destination when traversing a mutable source.
 
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable destination operations append preserve types and
-return identity`, executed by `testKotlinDestinationVmConformance`.
-
 ### Non-null element selection
-
-**Status:** Supported.
 
 `fun <T : Any> Iterable<T?>.filterNotNull(): List<T>` excludes nulls and narrows the element type while
 preserving order and duplicate matches. `Int?` elements are checked and unboxed into the result's ordinary Int
@@ -316,16 +266,6 @@ boxes and objects. Empty and all-null inputs produce empty lists. Generic wrappe
 and non-null library list inputs are supported. Library lists and `ArrayList` can widen to read-only nullable
 element views without copying; scalar Int reads through these views box, while reference reads preserve
 identity. Mutable list element types remain invariant. This callback-free function remains non-inline.
-
-**Evidence:** `MinimalScriptLoweringTest`, test `Iterable filterNotNull narrows boxed Int and reference
-elements`, executed by `testKotlinFilterNotNullVmConformance`.
-
-Callback inlining evidence: `inline collection literals avoid closures while stored callbacks retain
-ownership` in `MinimalScriptLoweringTest`; non-local returns across selection, fold, transformation and
-destination operations, enclosing generic class parameters and receiver evaluation execute in
-`testKotlinMapVmConformance`. Native IDE diagnostics admit collection non-local returns in
-`DiagnosticQueryTest`; transparent host waits through collection callbacks execute in
-`testKotlinTransparentCallVmConformance`.
 
 ## Hash maps and sets
 
@@ -353,7 +293,7 @@ mutation operations.
 accept direct and spread arguments, including empty forms with explicit types. They create fresh hash collections;
 read-only results remain aliases of mutable objects. Every argument runs once in source order before any
 hashing/equality callbacks from population. The last equal map key wins; equal set elements coalesce.
-`testKotlinVarargSpreadVmConformance` executes mixed and repeated-key factory calls.
+
 
 `Pair<A, B>(first, second)` and infix `first to second` preserve concrete component types, including nullable
 primitives, Guest references and nominal value classes. Pairs support `first`, `second`, destructuring,
@@ -403,36 +343,8 @@ or implicit hash collection type-argument widening. Retain exact key/value/eleme
 `HashSet<Int>` to `Set<Int>` works, while `Set<Int>` to `Set<Any>` and `Map<String, Int>` to `Map<String, Any>`
 produce a target diagnostic. Mutable contracts remain invariant.
 
-**Evidence:** `MinimalScriptLoweringTest`, tests `hash maps and sets preserve collisions nulls mutation and
-live views` (including copies, associations, bulk changes and wider destinations),
-`hash collections support all twelve primitive families`, `hash collections preserve primitive
-and nullable storage`, `hash collections preserve nominal value class keys`, and `hash collections retain
-ordinary heap quota failures`, executed by `testKotlinHashCollectionsVmConformance`. Rejection coverage is
-`mutable hash collections remain invariant` and `hash collection unsupported widening reports a target
-diagnostic`. IDE analysis is covered by `DiagnosticQueryTest`, test `hash collection analysis admits typed
-and value class keys`, with and without attached platform sources.
-
-`MinimalScriptLoweringTest` verifies the generated paths in
-`primitive collection reads avoid intermediate objects only for proven receivers`.
-Calls to the same lookup helper can use different paths. After reassignment the compiler can still
-avoid boxing when all possible values come from compatible hash-map factories. This includes earlier
-iterations of a loop. A possible unknown implementation keeps the ordinary lookup until overwritten.
-The primitive storage conformance case checks lazy fallback effects, argument evaluation,
-reassignment, mutations through aliases, collisions and removal.
-The twelve primitive families case checks the previous value returned by `put` with an immediate default.
-The live views case checks that indexed replacement hashes once and preserves the original key.
-`testKotlinMutableListVmConformance` checks negative, extreme and past-end reads and writes after
-growth, including replacement when the value expression itself grows the list.
-
-Factory/default evidence: `hash collection factories preserve arguments pairs and defaults` and
-`hash collections support all twelve primitive families`, executed by `testKotlinHashCollectionsVmConformance`.
-The IDE diagnostic test above also covers factories, Pair and getOrPut with and without attached sources.
 The checked-in [inventory report example](https://github.com/CertifiedBadIdeas/Compukters/tree/dev/examples/inventory-report)
-combines batch aggregation, uniqueness tracking and stock thresholds. `hash collection inventory example
-compiles and executes` compiles its actual source; the same VM task checks its report across bounded slices.
-
-**Related work:** [#705](https://github.com/CertifiedBadIdeas/Compukters/issues/705),
-[#707](https://github.com/CertifiedBadIdeas/Compukters/issues/707).
+combines batch aggregation, uniqueness tracking and stock thresholds.
 
 ### Other standard collections and functional helpers
 
@@ -441,11 +353,7 @@ compiles and executes` compiles its actual source; the same VM task checks its r
 Collection conversion helpers not listed on this page remain unavailable. The supported lazy
 sequence subset is described below.
 
-**Related work:** not scheduled
-
-Multi-field value classes use nominal managed boxes in list storage. Their construction, filtering, mapping
-and mutable-list updates execute in `testKotlinMfvcVmConformance`; direct primitive list storage remains
-unboxed.
+Multi-field value classes use nominal managed boxes in list storage. Primitive lists store their elements unboxed.
 
 ## Collection equality, hashing and text
 
@@ -485,13 +393,6 @@ managed StringBuilder; traversal, boxing and text allocation consume normal heap
 Nested generic collection types remain subject to the compiler’s specialization limits. Library generic
 owners specialize with the final program; unused widening combinations are not generated. This avoids
 exhausting the platform class budget solely through hypothetical nested iterator/entry views.
-
-**Evidence:** `MinimalScriptLoweringTest`, tests `collection value semantics compare specializations
-entries and live views` and `collection value semantics preserve all scalar families and floating boxes`,
-executed by `testKotlinCollectionSemanticsVmConformance`. The fixtures cover nested collections,
-custom reference implementations and iterators, project/platform/addon enum entries, live views, all twelve scalar families,
-nullable/mixed types, value-class identity, self text and callback exceptions. Existing mutation,
-iterator, quota and variance scenarios remain in `testKotlinHashCollectionsVmConformance`.
 
 ## Lazy sequences
 
@@ -559,33 +460,3 @@ callbacks or construct retained lambdas and bound member references for `filter`
 concrete scalar/reference types. Helpers returning a predicate or a sequence retain captured values
 and shared mutable cells after the helper returns. Direct terminal calls inside generic helpers are
 covered separately for primitive, nullable and reference elements.
-
-**Evidence:** `MinimalScriptLoweringTest`, test `sequences preserve lazy demand iterator state
-and nullable values`, executed by `testKotlinSequencesVmConformance` with 256-unit slices.
-The fixture covers deferred callbacks and order, early stopping, independent interleaved
-iterators, repeated availability checks, empty/exhausted inputs, count validation, borrowed
-mutable sources, retained captures, callback exceptions, references, nullable values and all twelve primitive families, including integer boundaries, NaNs and signed zero.
-The same lowering test inspects scalar cache layouts, checks that cache methods and primitive
-filtering steps allocate no boxed values, and verifies reference-slot clearing.
-The same main/signed/unsigned fixtures execute terminal operations across all twelve primitive
-families, nullable elements and reference accumulators, including ordered non-commutative folds,
-empty inputs, availability-only queries, early stopping, non-local returns, callback/upstream
-exceptions and single evaluation of the initial accumulator. `checkGenericTerminals` exercises
-immediate terminal callbacks through an ordinary generic helper with Int, Int? and reference elements.
-`checkGenericSequence` exercises retained filter/filterNot/map callbacks, generic forwarding callers,
-escaping predicate factories and bound member references across all twelve primitive families,
-nullable elements and references. The main fixture also covers different source/result types and
-mutation of captured generic values before returning a sequence. `generic sequence helpers specialize
-retained callback signatures` protects both forwarded and locally constructed callback lowering.
-Overflow guards are not exercised at the multi-billion-element threshold by this bounded conformance scenario.
-`checkNullSelection` runs filterNotNull and mapNotNull through generic helpers across all twelve
-primitive families and reference values. `testNullSelection` exercises exact callback demand,
-repeated availability checks, nullable inputs, non-null result types, early stopping, independent
-iterators, empty/all-null inputs, exhaustion, reference identity, mutable captures and callback/upstream
-exceptions. Scalar cache and no-boxing assertions also cover NotNullIterator.calculateNext.
-`sequences reject non local returns from deferred callbacks` covers map/mapNotNull/filter/filterNot rejection.
-`checkCovariantViews` additionally exercises all twelve primitive families through nullable and
-Any/Any? Sequence and Iterator views, checking identity, shared traversal state and exact callback
-demand. `checkCustomCovariance` covers custom/inherited producers, nested results, nulls and failures.
-`DiagnosticQueryTest`,
-`lazy sequences resolve with source and metadata inputs`, covers both IDE platform modes.

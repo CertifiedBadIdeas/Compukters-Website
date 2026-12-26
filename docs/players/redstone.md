@@ -7,78 +7,49 @@ permalink: /REDSTONE/
 
 # Redstone GPIO
 
-Each computer exposes six redstone sides relative to its case: `front`, `back`,
-`left`, `right`, `top`, and `bottom`. Horizontal sides rotate with the
-computer's facing; top and bottom remain vertical. Guest programs never need
-world directions.
+A computer reads and writes signal levels from 0 to 15. Stand facing the same way as the block when checking its left and right sides.
 
-## Guest API
+## Wait for a threshold
 
-Select a side through `Redstone.<side>` and operate on that side directly:
+Connect a variable signal to the left and a lamp to the right. Start with the input at 0. Run the program once, then change the input while it waits.
 
 ```kotlin
 import compukter.redstone.Redstone
 
 fun main() {
-    val current = Redstone.left.get()
-
-    Redstone.right.set(15)                         // weak power by default
-    Redstone.top.set(15, Redstone.Power.DIRECT)   // direct power
-
-    val changed = Redstone.left.await()
-    Redstone.front.await(7)
-    Redstone.back.awaitAtLeast(7)
+    Redstone.left.awaitAtLeast(7)
+    Redstone.right.set(15)
+    Redstone.left.await(0)
+    Redstone.right.set(0)
 }
 ```
 
-Levels are integers in `0..15`; passing another value fails before host I/O.
-`get()` returns the latest sampled input immediately. It does not suspend the
-program.
+## Try the signal
 
-The wait operations block the current VM task:
+Move the slider to **7**, back to **3**, then down to **0**. The tall mark shows the threshold.
 
-- `await()` is edge-triggered and waits for the next sampled change. The new
-  level can be any value, including `0`.
-- `await(level)` is level-triggered and completes when the input equals that
-  level. It may complete immediately from the current snapshot.
-- `awaitAtLeast(level)` is level-triggered and completes when the input is at
-  least that level. It may also complete immediately.
+{% include guide/signal.html %}
 
-`await()` does not replay changes sampled before its waiter was registered. In
-particular, a change may occur while the same task is suspended in a blocking
-host operation such as `set()`. Use a level-triggered wait when the current
-level must be observed after another blocking operation completes.
+1. **0 → 7** — The first wait ends. The output rises to 15 and the lamp lights up.
+2. **7 → 3** — The program is waiting for zero. The lamp stays on.
+3. **3 → 0** — The output drops to zero. The lamp goes out and the program ends.
 
-`set(level, power = Redstone.Power.WEAK)` is blocking host I/O. `WEAK` emits
-ordinary weak power and is the default. `DIRECT` additionally exposes the same
-level as vanilla direct power, allowing propagation through an adjacent solid
-conductor. Direct power is a mode, not a second independently programmable
-level.
+Restart the program to repeat the sequence. Raising the input again after the program exits has no effect.
 
-The public API intentionally has no packed-register or multi-side builder. The
-runtime may still fold concurrent writes into one physical commit per computer
-per server tick; that batching is an implementation detail rather than a Guest
-Kotlin data model.
+## Choose a wait
 
-## Minecraft behavior
+Suppose the input jumps directly from 6 to 8.
 
-Input changes are coalesced at the server-tick boundary. Every transmitted
-packet contains the complete six-side level snapshot plus a changed-side mask.
-A pulse that starts and ends between two samples may therefore be missed by
-design. Waiter interest does not change world sampling.
+| Call | Result |
+| --- | --- |
+| `get()` | Reads the current level immediately. |
+| `await()` | Returns when the level changes from 6 to 8. |
+| `await(7)` | Keeps waiting because the signal skipped 7. |
+| `awaitAtLeast(7)` | Returns at 8 because it reached the threshold. |
 
-Minecraft owns and persists the packed output register. Program completion,
-shutdown, faults, reboot, VM replacement, and chunk reload do not reset it.
-Rust owns the current input snapshot, waiters, and a confirmed output mirror;
-each new VM session is seeded from Minecraft before it runs.
+## Control a remote port
 
-Use the side operations above for multi-side control. No public multi-side DSL is currently provided.
-
-## Remote Redstone Port
-
-The Redstone Port is a separate six-face peripheral. Connect it with the Peripheral Configurator and give it a
-name, or place it next to a computer. No addon is required. Its sides follow the port's front face rather than the
-computer's facing.
+[Bind a Redstone Port]({{ '/PERIPHERALS/binding/' | relative_url }}) named `relay`. Move the input to the **front of the port** and put the lamp on its **right**. Use the same sequence of levels as above.
 
 ```kotlin
 import compukter.redstone.Redstone
@@ -90,27 +61,9 @@ fun main() {
         relay.front.awaitAtLeast(7)
         relay.set(15, Redstone.Power.DIRECT, side = RedstonePort.Side.RIGHT)
         relay.front.await(0)
+        relay.set(0, side = RedstonePort.Side.RIGHT)
     } finally {
         relay.close()
     }
 }
 ```
-
-`front`, `back`, `left`, `right`, `top` and `bottom` expose `get()`, `await()`, `await(level)` and
-`awaitAtLeast(level)`. `relay.set(15)` writes all six faces at once; the default is
-`side = RedstonePort.Side.ALL`. Use `relay.set(7, side = RedstonePort.Side.TOP)` for a selected face. `RedstonePort.Side` includes `ALL`, `FRONT`, `BACK`, `LEFT`, `RIGHT`, `TOP`, `BOTTOM`;
-it selects outputs and is separate from `compukter.peripheral.Side`, which selects an adjacent device.
-Levels and power modes match the computer API. Port operations, including `get()`, suspend
-for host I/O. Inputs are sampled each server tick; edge waits do not replay earlier changes. The port does not
-passively conduct power between its faces.
-
-Acquisition is exclusive to one running program, as for all typed peripherals. Closing the final handle, program
-exit, loss of connectivity, removal or unload clears all outputs. Port output levels and pending waits are
-transient: they are not restored from saves. After hibernation a retained port handle is stale and a waiting
-operation reports `compukter.io.IOException`; reacquire the port explicitly. This lifetime applies to the remote
-port; the computer's own GPIO retains its existing persisted output register.
-
-Each Redstone Port face has a red signal indicator. Its brightness follows the greater of the sampled input
-and the program output on that face (0–15). Four small indicators repeat that face's state along the adjacent
-faces, so its signal remains visible when another block covers the main indicator. Indicators are visual only;
-they do not emit redstone or preserve control across reloads.

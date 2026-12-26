@@ -1,0 +1,5 @@
+<div class="guide-example">
+  {{ include.source | markdownify }}
+  {% if include.input %}<div class="guide-io"><span class="guide-label">Example input</span><samp>{{ include.input | escape }}</samp></div>{% endif %}
+  <div class="guide-io"><span class="guide-label">Expected output</span><samp>{{ include.output | escape }}</samp></div>
+</div>

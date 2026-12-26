@@ -1,10 +1,16 @@
 /* Compukters documentation navigation. SPDX-License-Identifier: Apache-2.0 */
 (() => {
   const header = document.querySelector('.site-header');
+  const masthead = document.querySelector('.masthead');
   const sidebar = document.querySelector('[data-sidebar]');
   const compact = window.matchMedia('(max-width: 55rem)');
   const updateLayout = () => {
-    if (header) document.documentElement.style.setProperty('--header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    if (header) {
+      const bounds = header.getBoundingClientRect();
+      const style = document.documentElement.style;
+      style.setProperty('--header-height', `${Math.ceil(bounds.height)}px`);
+      style.setProperty('--menu-top', `${Math.ceil(bounds.bottom)}px`);
+    }
     document.querySelector('.menu-tabs')?.setAttribute('aria-orientation', compact.matches ? 'horizontal' : 'vertical');
   };
   const updateSidebar = () => { if (sidebar) sidebar.open = !compact.matches; };
@@ -12,11 +18,18 @@
   updateSidebar();
   compact.addEventListener('change', updateSidebar);
   window.addEventListener('resize', updateLayout);
-  if (header && 'ResizeObserver' in window) new ResizeObserver(updateLayout).observe(header);
+  if (header && 'ResizeObserver' in window) {
+    const observer = new ResizeObserver(updateLayout);
+    observer.observe(header);
+    if (masthead) observer.observe(masthead);
+  }
 
   const menu = document.querySelector('#wiki-menu');
-  // Keep ordinary audience hub links on browsers without native dialog support or with JavaScript disabled.
+  // The Docs link and sidebar also work without the dialog.
   if (!menu || typeof menu.show !== 'function') return;
+  window.addEventListener('scroll', () => {
+    if (menu.open) updateLayout();
+  }, {passive: true});
   const triggers = [...document.querySelectorAll('[data-nav-open]')];
   const tabs = [...menu.querySelectorAll('[data-menu-tab]')];
   const panels = [...menu.querySelectorAll('[data-menu-panel]')];
@@ -24,13 +37,12 @@
   const title = menu.querySelector('#wiki-menu-title');
   const description = menu.querySelector('#wiki-menu-description');
   let returnFocus = null;
-  let selected = null;
   let restoreFocus = true;
 
   const select = (id) => {
     const tab = tabs.find((item) => item.dataset.menuTab === id);
     if (!tab) return;
-    selected = id;
+
     title.textContent = tab.dataset.title;
     description.textContent = tab.dataset.description;
     tabs.forEach((item) => {
@@ -38,8 +50,12 @@
       item.setAttribute('aria-selected', String(active));
       item.tabIndex = active ? 0 : -1;
     });
+    if (compact.matches) {
+      const row = tab.parentElement;
+      row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+    }
     panels.forEach((panel) => { panel.hidden = panel.dataset.menuPanel !== id; });
-    triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', String(menu.open && trigger.dataset.navOpen === id)));
+    triggers.forEach((trigger) => trigger.setAttribute('aria-expanded', String(menu.open)));
   };
 
   const close = (focus = true) => {
@@ -62,20 +78,19 @@
   triggers.forEach((trigger) => {
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
-      if (menu.open && selected === trigger.dataset.navOpen) { close(); return; }
+      if (menu.open) { close(); return; }
       returnFocus = trigger;
       restoreFocus = true;
-      if (!menu.open) {
-        menu.show(); // A navigation disclosure: keep the other header buttons available for direct switching.
-        document.body.classList.add('menu-open');
-        backdrop.hidden = false;
-      }
+      updateLayout();
+      menu.show();
+      document.body.classList.add('menu-open');
+      backdrop.hidden = false;
       select(trigger.dataset.navOpen);
       menu.scrollTop = 0;
-      tabs.find((tab) => tab.dataset.menuTab === selected)?.focus();
+      tabs.find((tab) => tab.dataset.menuTab === trigger.dataset.navOpen)?.focus({preventScroll: true});
     });
   });
-  document.querySelectorAll('[data-nav-fallback]').forEach((link) => { link.hidden = true; });
+
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(tab.dataset.menuTab));
     tab.addEventListener('keydown', (event) => {

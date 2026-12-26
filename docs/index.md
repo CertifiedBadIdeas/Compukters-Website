@@ -12,7 +12,7 @@ use semantic editing and analysis, then deploy verified programs into a determin
 
 <div class="actions">
   <a class="button primary" href="{{ '/GETTING-STARTED/' | relative_url }}">Get started</a>
-  <a class="button" href="{{ '/WIKI/' | relative_url }}">Explore the Wiki</a>
+  <a class="button" href="{{ '/WIKI/' | relative_url }}">Compukters Docs</a>
 </div>
 
 <span class="version-chip">Minecraft 1.21.1 / 26.1.2</span>
@@ -42,7 +42,8 @@ use semantic editing and analysis, then deploy verified programs into a determin
 ## Find your guide
 
 <div class="feature-grid audience-cards">
-  {% for audience in site.data.navigation %}
+  {% assign topics = site.data.navigation | where: 'area', 'docs' %}
+  {% for audience in topics %}
   <a class="feature-card" href="{{ audience.url | relative_url }}">
     <h2>{{ audience.title | escape }}</h2>
     <p>{{ audience.description | escape }}</p>
@@ -51,7 +52,7 @@ use semantic editing and analysis, then deploy verified programs into a determin
   {% endfor %}
 </div>
 
-The [Wiki]({{ '/WIKI/' | relative_url }}) organizes installation, programming, addons and contribution guides by what
+[Compukters Docs]({{ '/WIKI/' | relative_url }}) organizes installation, programming and integration guides by what
 you want to do. The [addon overview]({{ '/ADDONS/' | relative_url }}) explains which integration to install, while the
 [API reference]({{ '/API/' | relative_url }}) collects signatures for core and every addon.
 

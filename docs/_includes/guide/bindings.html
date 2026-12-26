@@ -1,0 +1,14 @@
+<div class="guide-bindings" role="table">
+  <div role="row" class="binding-line binding-header">
+    <span class="guide-label" role="columnheader">Device</span>
+    <span class="guide-label" role="columnheader">Binding name</span>
+    <span class="guide-label" role="columnheader">Reading or action</span>
+  </div>
+  {% for device in include.devices %}
+  <div role="row" class="binding-line">
+    <div role="cell">{% if device.url %}<a href="{{ device.url | relative_url }}">{{ device.block | escape }}</a>{% else %}{{ device.block | escape }}{% endif %}</div>
+    <div role="cell"><code>{{ device.name | escape }}</code></div>
+    <div role="cell">{{ device.action | markdownify }}</div>
+  </div>
+  {% endfor %}
+</div>

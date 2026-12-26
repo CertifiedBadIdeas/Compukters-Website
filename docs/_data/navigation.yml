@@ -1,162 +1,440 @@
-- id: players
-  title: Players
+- id: start
+  area: docs
+  title: Getting started
   url: /PLAYERS/
-  description: Install the mod, program a computer, and connect it to your world.
+  description: Install the mod and run your first program.
   groups:
-    - title: Start here
-      items:
-        - title: About Compukters
-          url: /ABOUT/
-          description: What the mod does and which Minecraft versions it supports.
-        - title: Getting started
-          url: /GETTING-STARTED/
-          description: Installation, your first computer, and your first program.
-        - title: IDE projects and Git
-          url: /IDE/
-          description: Create, open, clone and version client projects.
-        - title: Changelog
-          url: /CHANGELOG/
-          description: Released features and the current development version.
-    - title: Connect your world
-      items:
-        - title: Peripherals and cables
-          url: /PERIPHERALS/
-          description: Local sides, named devices, connections, and handles.
-        - title: Redstone
-          url: /REDSTONE/
-          description: Read signals, wait for changes, and control outputs.
-        - title: Displays
-          url: /DISPLAY/
-          description: Assemble screens and draw persistent text and RGB graphics.
-    - title: Optional addons
-      items:
-        - title: Addon overview
-          url: /ADDONS/
-          description: Choose an integration and understand compatibility.
-        - title: Create
-          url: /CREATE/
-          description: Kinetics, warehouse logistics, and steam boilers.
-          children:
-            - title: Kinetics
-              url: /CREATE-KINETICS/
-            - title: Logistics
-              url: /CREATE-LOGISTICS/
-            - title: Boilers
-              url: /CREATE-BOILERS/
-        - title: Sable
-          url: /SABLE/
-          description: Read a construction's pose and velocity.
-        - title: Propulsion
-          url: /PROPULSION/
-          description: Control creative engines and vector thrust.
-- id: developers
-  title: Developers
+  - title: First steps
+    items:
+    - title: Installation
+      url: /GETTING-STARTED/
+    - title: First program
+      url: /PLAYERS/first-program/
+    - title: About Compukters
+      url: /ABOUT/
+    - title: Changelog
+      url: /CHANGELOG/
+- id: computer
+  area: docs
+  title: The computer
+  url: /COMPUTER/
+  description: Use the terminal, manage files and work in the IDE.
+  groups:
+  - title: System
+    items:
+    - title: Terminal commands
+      url: /COMPUTER/terminal/
+      children:
+      - title: Terminal editor
+        url: /COMPUTER/editor/
+      - title: Command completion
+        url: /API/shell/
+    - title: Background services
+      url: /COMPUTER/services/
+    - title: Restart and resume
+      url: /COMPUTER/restart/
+    - title: Server load
+      url: /COMPUTER/monitor/
+  - title: Files and processes
+    items:
+    - title: Read and write files
+      url: /FILESYSTEM/
+      children:
+      - title: Text lines
+        url: /FILESYSTEM/lines/
+      - title: Binary streams
+        url: /FILESYSTEM/streams/
+      - title: Directory contents
+        url: /FILESYSTEM/directory/
+      - title: Paths and storage
+        url: /FILESYSTEM/paths/
+    - title: Launch a program
+      url: /FILESYSTEM/launch/
+    - title: Local IPC
+      url: /FILESYSTEM/ipc/
+  - title: Editor
+    items:
+    - title: IDE projects
+      url: /IDE/
+      children:
+      - title: Project files
+        url: /IDE/files/
+      - title: Device picker
+        url: /IDE/devices/
+      - title: Tabs and scaling
+        url: /IDE/tabs/
+      - title: Fix errors
+        url: /IDE/problems/
+      - title: IDE shortcuts
+        url: /IDE/shortcuts/
+    - title: Git commits
+      url: /IDE/commits/
+      children:
+      - title: Branches and remotes
+        url: /IDE/remotes/
+- id: programming
+  area: docs
+  title: Programming
   url: /DEVELOPERS/
-  description: Write Guest Kotlin programs or expose your own addon API.
+  description: Write Guest Kotlin, use the standard library and coordinate tasks.
   groups:
-    - title: Write programs
-      items:
-        - title: Programming guide
-          url: /PROGRAMMING/
-          description: Projects, compilation, execution, waits, and debugging.
-        - title: Kotlin support
-          url: /KOTLIN-SUPPORT/
-          description: Supported language features and their exact boundaries.
-          children:
-            - title: Projects
-              url: /KOTLIN-SUPPORT/projects/
-            - title: Primitives
-              url: /KOTLIN-SUPPORT/primitives/
-            - title: Control flow
-              url: /KOTLIN-SUPPORT/control-flow/
-            - title: Functions and generics
-              url: /KOTLIN-SUPPORT/functions/
-            - title: Objects and MFVC
-              url: /KOTLIN-SUPPORT/objects/
-            - title: Nullability and exceptions
-              url: /KOTLIN-SUPPORT/nullability/
-            - title: Tasks
-              url: /KOTLIN-SUPPORT/tasks/
-        - title: Standard library
-          url: /STDLIB-SUPPORT/
-          description: Available Kotlin library functions and collections.
-          children:
-            - title: Core and text
-              url: /STDLIB-SUPPORT/core-text/
-            - title: Mathematics and geometry
-              url: /STDLIB-SUPPORT/math/
-            - title: Random numbers
-              url: /STDLIB-SUPPORT/random/
-            - title: Arrays and ranges
-              url: /STDLIB-SUPPORT/arrays-ranges/
-            - title: Collections
-              url: /STDLIB-SUPPORT/collections/
-            - title: Console I/O
-              url: /STDLIB-SUPPORT/io/
-        - title: IDE support
-          url: /IDE-SUPPORT/
-          description: Diagnostics, completion, navigation and project tooling.
-    - title: APIs and extensions
-      items:
-        - title: Guest platform support
-          url: /GUEST-PLATFORM-SUPPORT/
-          description: Executable core and device contracts with their evidence.
-        - title: Guest filesystem
-          url: /FILESYSTEM/
-          description: Portable paths, binary I/O, snapshots and atomic writes.
-        - title: API reference
-          url: /API/
-          description: Browse generated signatures for core and every addon.
-        - title: Build an addon
-          url: /ADDON-DEVELOPMENT/
-          description: Publish typed Guest Kotlin from an independent NeoForge mod.
+  - title: Write programs
+    items:
+    - title: Programming guide
+      url: /PROGRAMMING/
+      description: Projects, compilation, execution, waits, and debugging.
+    - title: Guest Kotlin
+      url: /KOTLIN-SUPPORT/
+      description: Language limits, value classes and cooperative tasks.
+      children:
+      - title: Projects
+        url: /KOTLIN-SUPPORT/projects/
+      - title: Primitives
+        url: /KOTLIN-SUPPORT/primitives/
+      - title: Control flow
+        url: /KOTLIN-SUPPORT/control-flow/
+      - title: Functions and generics
+        url: /KOTLIN-SUPPORT/functions/
+      - title: Objects and MFVC
+        url: /KOTLIN-SUPPORT/objects/
+      - title: Nullability and exceptions
+        url: /KOTLIN-SUPPORT/nullability/
+      - title: Tasks
+        url: /KOTLIN-SUPPORT/tasks/
+  - title: Libraries
+    items:
+    - title: Standard library
+      url: /STDLIB-SUPPORT/
+      description: Available Kotlin library functions and collections.
+      children:
+      - title: Core and text
+        url: /STDLIB-SUPPORT/core-text/
+      - title: Mathematics and geometry
+        url: /STDLIB-SUPPORT/math/
+      - title: Random numbers
+        url: /STDLIB-SUPPORT/random/
+      - title: Arrays and ranges
+        url: /STDLIB-SUPPORT/arrays-ranges/
+      - title: Collections
+        url: /STDLIB-SUPPORT/collections/
+      - title: Console I/O
+        url: /STDLIB-SUPPORT/io/
+  - title: Code editor
+    items:
+    - title: Edit Kotlin
+      url: /IDE-SUPPORT/
+      children:
+      - title: Imports
+        url: /IDE-SUPPORT/imports/
+      - title: Code completion
+        url: /IDE-SUPPORT/completion/
+      - title: Types and parameters
+        url: /IDE-SUPPORT/information/
+      - title: Find and rename
+        url: /IDE-SUPPORT/rename/
+      - title: Project sources
+        url: /IDE-SUPPORT/projects/
+    - title: IntelliJ IDEA
+      url: /IDE-SUPPORT/intellij/
+- id: devices
+  area: docs
+  title: Peripherals
+  url: /PERIPHERALS/
+  description: Connect devices, read signals and draw on displays.
+  groups:
+  - title: Devices
+    items:
+    - title: Bind and rename
+      url: /PERIPHERALS/binding/
+    - title: Find devices
+      url: /PERIPHERALS/discovery/
+    - title: Release a device
+      url: /PERIPHERALS/handles/
+    - title: Redstone
+      url: /REDSTONE/
+    - title: Keyboard input
+      url: /API/keyboard/
+    - title: Play a sound
+      url: /API/sound/
+  - title: Screens
+    items:
+    - title: Draw on a display
+      url: /DISPLAY/
+      children:
+      - title: Mount a panel
+        url: /DISPLAY/panels/
+      - title: Composite screens
+        url: /DISPLAY/composite/
+      - title: Resolution and frames
+        url: /DISPLAY/drawing/
+    - title: Control panels
+      url: /API/panels/
+    - title: Display interface
+      url: /API/ui/
+  - title: Drones
+    items:
+    - title: Flight
+      url: /PERIPHERALS/flight/
+    - title: Block inspection
+      url: /PERIPHERALS/inspection/
+    - title: Manipulator
+      url: /PERIPHERALS/manipulator/
+    - title: Move items
+      url: /PERIPHERALS/cargo/
+    - title: Filter drops
+      url: /PERIPHERALS/mining/
+- id: network
+  area: docs
+  title: Networks
+  url: /NETWORKS/
+  description: Connect computers, send messages and route packets.
+  groups:
+  - title: Connections
+    items:
+    - title: Ethernet ports
+      url: /NETWORKS/cables/
+      children:
+      - title: Cable crimping
+        url: /NETWORKS/installation/
+      - title: Cable recovery
+        url: /NETWORKS/recovery/
+    - title: Direct radio
+      url: /NETWORKS/radio/
+    - title: Diagnostics
+      url: /NETWORKS/diagnostics/
+  - title: Communication
+    items:
+    - title: Send a message
+      url: /NETWORKS/messages/
+    - title: Delivery and timeouts
+      url: /NETWORKS/delivery/
+    - title: Wait for a reply
+      url: /NETWORKS/replies/
+      nightly: true
+    - title: Remote terminal
+      url: /NETWORKS/remote/
+  - title: Protocols
+    items:
+    - title: Network service
+      url: /NETWORKS/service/
+    - title: UDP
+      url: /NETWORKS/udp/
+    - title: Routing, DHCP and DNS
+      url: /NETWORKS/routing/
+    - title: Raw frames
+      url: /NETWORKS/frames/
+- id: integrations
+  area: docs
+  title: Integrations
+  url: /ADDONS/
+  description: Choose an addon and automate machines from other mods.
+  groups:
+  - title: Create
+    items:
+    - title: Create
+      url: /CREATE/
+      description: Kinetics, warehouse logistics, and steam boilers.
+      children:
+      - title: Kinetics
+        url: /CREATE-KINETICS/
+      - title: Logistics
+        url: /CREATE-LOGISTICS/
+      - title: Boilers
+        url: /CREATE-BOILERS/
+      - title: Fluid tanks
+        url: /CREATE-TANKS/
+      - title: Train loading
+        url: /CREATE/trains/
+      - title: Display board
+        url: /CREATE/board/
+    - title: 'Create: Connected'
+      url: /CONNECTED/
+    - title: Create Crafts & Additions
+      url: /API/burners/
+  - title: Motion and flight
+    items:
+    - title: Sable
+      url: /SABLE/
+      description: Read a construction's pose and velocity.
+      children:
+      - title: Mass properties
+        url: /SABLE/mass/
+      - title: Orientation
+        url: /SABLE/orientation/
+    - title: Propulsion
+      url: /PROPULSION/
+      description: Control creative engines and vector thrust.
+      children:
+      - title: Liquid thruster
+        url: /PROPULSION/liquid/
+      - title: Vector thruster
+        url: /PROPULSION/vector/
+      - title: Creative thruster
+        url: /PROPULSION/creative/
+      - title: Engine commands
+        url: /PROPULSION/commands/
+    - title: Aeronautics
+      url: /AERONAUTICS/
+    - title: Cosmonautics
+      url: /API/space/
+    - title: Orbital navigation
+      url: /developers/orbital-navigation/
+      children:
+      - title: Orbital transfer
+        url: /ORBIT/transfer/
+      - title: Telemetry
+        url: /ORBIT/telemetry/
+- id: api
+  area: docs
+  title: API reference
+  url: /API/
+  description: Find classes, methods, signatures and usage examples.
+  groups:
+  - title: Guest API
+    items:
+    - title: Device providers
+      url: /GUEST-PLATFORM-SUPPORT/
+    - title: Terminal events
+      url: /API/terminal/
+    - title: Process API
+      url: /API/process/
+    - title: Filesystem operations
+      url: /API/storage/
+    - title: Addon contracts
+      url: /API/addons/
+  - title: Hardware
+    items:
+    - title: Redstone ports
+      url: /API/signals/
+    - title: Drawing calls
+      url: /API/screen/
+    - title: Drone arm
+      url: /API/arm/
+    - title: Create machines
+      url: /API/machines/
+    - title: Engine controls
+      url: /API/engines/
+  - title: Network API
+    items:
+    - title: Message API
+      url: /API/network/
+    - title: Confirmed commands
+      url: /API/requests/
+      nightly: true
+    - title: Network interfaces
+      url: /API/interfaces/
+- id: extensions
+  area: docs
+  title: Build an addon
+  url: /ADDON-DEVELOPMENT/
+  description: Set up the SDK and expose your own API to Guest programs.
+  groups:
+  - title: SDK
+    items:
+    - title: Compatible versions
+      url: /SDK/versions/
+    - title: Gradle plugin
+      url: /SDK/plugin/
+    - title: Development environment
+      url: /SDK/development/
+  - title: Contracts
+    items:
+    - title: Declare a service
+      url: /SDK/contract/
+    - title: Register the host
+      url: /SDK/host/
+    - title: Expose a peripheral
+      url: /SDK/providers/
+    - title: Structured values
+      url: /SDK/records/
+    - title: ABI lock
+      url: /SDK/abi/
+- id: tutorials
+  title: Tutorials
+  url: /TUTORIALS/
+  description: Build practical projects with Guest Kotlin.
+  groups:
+  - title: First steps
+    items:
+    - title: Run your first program
+      url: /TUTORIALS/first-run/
+      description: Create a project and see its output in the console.
+    - title: Light a lamp
+      url: /TUTORIALS/lamp/
+      description: Set the output on one side of the computer.
+    - title: Control a door
+      url: /TUTORIALS/one-door/
+      description: Open and close a door with a redstone signal.
+  - title: Automation projects
+    items:
+    - title: Build a combination lock
+      url: /TUTORIALS/keypad/
+      description: Read a code from the terminal and unlock a door.
+    - title: Draw a control panel
+      url: /TUTORIALS/panel/
+      description: Draw a button on a display and respond to a click.
+    - title: Monitor a Create boiler
+      url: /TUTORIALS/boiler/
+      description: Display heat and water readings from a steam boiler.
+  - title: Communication and flight
+    items:
+    - title: Connect two computers
+      url: /TUTORIALS/network/
+      description: Send a door command over a cable.
+    - title: Control a rocket
+      url: /TUTORIALS/rocket/
+      description: Read engine state and adjust thrust with Propulsion.
+  area: lessons
 - id: contributors
-  title: Contributors
+  title: Compukters development
   url: /CONTRIBUTORS/
   description: Build the checkout, understand its boundaries, and verify changes.
   groups:
-    - title: Work on the project
-      items:
-        - title: Build and run
-          url: /DEVELOPMENT/
-          description: Toolchains, Minecraft targets, and the standalone playground.
-        - title: All-addon dev stand
-          url: /DEV-STAND/
-          description: Run Create, Sable, Propulsion, and Aeronautics together.
-        - title: Maintain addons
-          url: /ADDON-CONTRIBUTING/
-          description: Standalone builds, integration boundaries, and lifecycle tests.
-        - title: Publish releases
-          url: /RELEASES/
-          description: Validate tagged artifacts and publish or recover a release.
-        - title: Verification
-          url: /VERIFICATION/
-          description: Choose focused checks and understand release gates.
-    - title: Understand the internals
-      items:
-        - title: Architecture
-          url: /ARCHITECTURE/
-          description: Compiler, native runtime, actor host, and ownership.
-          children:
-            - title: Compiler and platform
-              url: /ARCHITECTURE/compiler/
-            - title: Tooling and IDE
-              url: /ARCHITECTURE/tooling/
-            - title: Runtime ownership
-              url: /ARCHITECTURE/runtime/
-            - title: Filesystem and lifetime
-              url: /ARCHITECTURE/persistence/
-            - title: Minecraft and addons
-              url: /ARCHITECTURE/world-integration/
-            - title: Guest execution
-              url: /ARCHITECTURE/guest-execution/
-            - title: Module ownership
-              url: /ARCHITECTURE/modules/
-            - title: ABI reference
-              url: /ARCHITECTURE/abi/
-        - title: Module and package guide
-          url: /PACKAGE-GUIDELINE/
-          description: Put changes in the layer that owns their behavior.
-        - title: Native test coverage
-          url: /NATIVE-TEST-COVERAGE/
-          description: Find evidence at Rust, FFI, JVM, and game boundaries.
+  - title: Work on the project
+    items:
+    - title: Build and run
+      url: /DEVELOPMENT/
+      description: Toolchains, Minecraft targets, and the standalone playground.
+    - title: All-addon dev stand
+      url: /DEV-STAND/
+      description: Run Create, Sable, Propulsion, and Aeronautics together.
+    - title: Maintain addons
+      url: /ADDON-CONTRIBUTING/
+      description: Standalone builds, integration boundaries, and lifecycle tests.
+    - title: Publish releases
+      url: /RELEASES/
+      description: Validate tagged artifacts and publish or recover a release.
+    - title: Verification
+      url: /VERIFICATION/
+      description: Choose focused checks and understand release gates.
+  - title: Understand the internals
+    items:
+    - title: Architecture
+      url: /ARCHITECTURE/
+      description: Compiler, native runtime, actor host, and ownership.
+      children:
+      - title: Compiler and platform
+        url: /ARCHITECTURE/compiler/
+      - title: Tooling and IDE
+        url: /ARCHITECTURE/tooling/
+      - title: Runtime ownership
+        url: /ARCHITECTURE/runtime/
+      - title: Filesystem and lifetime
+        url: /ARCHITECTURE/persistence/
+      - title: Minecraft and addons
+        url: /ARCHITECTURE/world-integration/
+      - title: Guest execution
+        url: /ARCHITECTURE/guest-execution/
+      - title: Module ownership
+        url: /ARCHITECTURE/modules/
+      - title: ABI reference
+        url: /ARCHITECTURE/abi/
+    - title: Module and package guide
+      url: /PACKAGE-GUIDELINE/
+      description: Put changes in the layer that owns their behavior.
+    - title: Native test coverage
+      url: /NATIVE-TEST-COVERAGE/
+      description: Find evidence at Rust, FFI, JVM, and game boundaries.
+    - title: Reference links
+      url: /LINKS/
+  area: project

@@ -1,0 +1,9 @@
+<ol class="guide-flow" role="list">
+  {% for item in include.items %}
+  <li>
+    {% include guide/icon.html name=item.icon %}
+    <strong>{{ item.title | escape }}</strong>
+    {{ item.body | markdownify }}
+  </li>
+  {% endfor %}
+</ol>

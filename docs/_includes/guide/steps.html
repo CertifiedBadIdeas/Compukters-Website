@@ -1,0 +1,5 @@
+<ol class="guide-steps">
+  {% for step in include.items %}
+  <li>{{ step | markdownify }}</li>
+  {% endfor %}
+</ol>

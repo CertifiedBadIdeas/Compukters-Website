@@ -1,0 +1,18 @@
+<div class="guide-lab signal-lab" hidden>
+  <div class="lab-controls">
+    <label><span class="guide-label">Left input</span> <strong>0</strong>
+      <input type="range" min="0" max="15" value="0">
+    </label>
+    <button type="button" class="guide-reset"><span class="guide-label">Restart</span></button>
+  </div>
+  <div class="signal-preview" aria-hidden="true">
+    <div class="signal-levels">{% for n in (1..15) %}<i></i>{% endfor %}</div>
+    <svg viewBox="-20 -32 190 150">{% include guide/computer.svg %}</svg>
+    <div class="signal-wire"></div>
+    <div class="signal-lamp"></div>
+  </div>
+  <div class="lab-result" aria-live="polite">
+    <div><span class="guide-label">Program</span> <strong></strong></div>
+    <div><span class="guide-label">Right output</span> <strong></strong></div>
+  </div>
+</div>

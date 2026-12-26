@@ -1,46 +1,47 @@
 ---
 layout: default
 title: Optional addons
-description: Choose Create, Sable or Propulsion integration and understand addon compatibility.
+description: Choose a speedometer, a kinetic battery or both and get the project files for your setup.
 section: players
 permalink: /ADDONS/
+devices:
+  - block: Speedometer
+    url: /CREATE/
+    name: shaft
+    action: Shaft speed in RPM.
+    addon: create
+    provider: create.kinetics.Speedometer
+    read: speed()
+  - block: Kinetic Battery
+    url: /CONNECTED/
+    name: starter
+    action: Stored charge.
+    addon: connected
+    provider: connected.battery.KineticBattery
+    read: state().charge
 ---
 
 # Optional addons
 
-Addons are separately installed NeoForge mods. The base Compukters mod works without them. The current first-party
-integrations target **Minecraft 1.21.1**; install matching addon and upstream mods on both client and server.
+A speedometer and a kinetic battery can share a shaft. Each needs its own integration. Install the mods and matching Compukters addons on both the Minecraft 1.21.1 server and client.
 
-| Addon | Use it for | Guide |
-| --- | --- | --- |
-| Compukters: Create | Kinetic devices, fluid tanks, Stock Ticker logistics and steam boilers | [Create]({{ '/CREATE/' | relative_url }}) |
-| Compukters: Connected | Native kinetic battery charge and program-owned discharge control | [Connected]({{ '/CONNECTED/' | relative_url }}) |
-| Compukters: Sable | Construction position, orientation, linear and angular velocity | [Sable]({{ '/SABLE/' | relative_url }}) |
-| Compukters: Propulsion | Finite liquid thrusters, burner buffers and creative thruster control | [Propulsion]({{ '/PROPULSION/' | relative_url }}) |
-| Compukters: Aeronautics | Physical bearing servos and native docking observations | [Aeronautics]({{ '/AERONAUTICS/' | relative_url }}) |
+## Choose your devices
 
-## Check compatibility
+[Bind each block]({{ '/PERIPHERALS/binding/' | relative_url }}) to the computer using the names below. For a new project, copy both files. In an existing project, merge the addon IDs into your `addons` list.
 
-The JAR name contains both a Compukters target line and the addon's own `x.y` version. For example,
-`compukters-create-1.21.1-neoforge-0.5-1.0.jar` targets the Compukters 0.5 line and is addon version 1.0.
-Loader metadata enforces the exact minimum base-mod version and upstream dependencies; the filename's `0.5` does not
-promise compatibility with every earlier patch. See each guide for the required upstream versions.
+{% assign meter = page.devices | where: "addon", "create" %}
+{% assign battery = page.devices | where: "addon", "connected" %}
+{% capture both %}{% include guide/project.html devices=page.devices %}{% endcapture %}
+{% capture speed %}{% include guide/project.html devices=meter %}{% endcapture %}
+{% capture charge %}{% include guide/project.html devices=battery %}{% endcapture %}
+<div class="guide-variants" role="group" aria-label="Device picker">
+  {% include guide/variant.html id="both" title="Both devices" body=both %}
+  {% include guide/variant.html id="speedometer" title="Speedometer" body=speed %}
+  {% include guide/variant.html id="battery" title="Battery" body=charge %}
+</div>
 
-## Enable an API in your program
+## Check the readings
 
-Choose only the addons your project uses in `compukter.toml`:
+Run the program. It prints one line per device in the order shown above. Stop the shaft and run it again to see the speed drop to zero. Reading the battery leaves its discharge setting unchanged.
 
-```toml
-format = 3
-name = "construction-controller"
-addons = ["sable", "propulsion"]
-```
-
-The attached server advertises available APIs to the IDE and compiler. A project lock records their exact versions
-and content hashes. An addon update may require resolving the lock again and rebuilding a program.
-
-Create, Sable and Propulsion do not depend on one another's Compukters addon. Their upstream mods have their own
-dependency requirements: installing Compukters: Propulsion still requires the upstream Create/Sable/Propulsion stack.
-
-To expose your own integration, follow [addon development]({{ '/ADDON-DEVELOPMENT/' | relative_url }}). To test the
-complete physics stack from source, use the [all-addon dev stand]({{ '/DEV-STAND/' | relative_url }}).
+If an import is unresolved, check `compukter.toml` and the installed addon. If the program starts but cannot find a block, compare its binding name with the string inside `named(...)`.

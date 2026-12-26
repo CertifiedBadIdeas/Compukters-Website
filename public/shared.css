@@ -1,0 +1,57 @@
+@font-face{font-family:Space;src:url(fonts/space-grotesk.woff2);font-weight:300 700;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2);font-weight:300 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2);font-weight:300 800;font-display:swap;unicode-range:U+0400-04FF}
+:root {
+  color-scheme:light;
+  --paper:#fcfcf8;
+  --card:#fff;
+  --tint:#f1f7ee;
+  --ink:#172925;
+  --secondary:#4c6059;
+  --green:#067151;
+  --line:#d5dfd8;
+  --shade:#edf0ea;
+  --wash:#e2f4e6;
+  --sans:Inter,Manrope,sans-serif;
+  --display:Space,Manrope,sans-serif;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --paper:#101916;
+  --card:#17231f;
+  --tint:#14271f;
+  --ink:#edf5ee;
+  --secondary:#b3c8bf;
+  --green:#82e7b5;
+  --line:#344b42;
+  --shade:#0b1410;
+  --wash:#203e30;
+}
+:root:lang(ru){--sans:Manrope,sans-serif;--display:Manrope,sans-serif}
+.masthead{color:var(--ink);background:var(--paper);font:600 14px/1.5 var(--sans)}
+.topbar,.topbar nav,.preferences,.wordmark{display:flex;align-items:center;gap:18px}
+.topbar{width:min(1140px,90%);margin:auto;justify-content:space-between;padding:18px 0;flex-wrap:wrap}
+.topbar nav{gap:clamp(14px,2vw,30px);flex-wrap:wrap}
+.topbar a{color:inherit;text-decoration:none}
+.topbar a:hover,.topbar .lang{color:var(--green)}
+.topbar a:hover{text-decoration:underline}
+.topbar .wordmark{font:700 24px/1 Space,sans-serif;letter-spacing:-.045em;gap:10px}
+.wordmark b{background:#172925;color:#89ffc0;font:700 19px/34px monospace;text-align:center;width:36px;border-radius:6px;letter-spacing:-2px}
+.topbar .git,.topbar .theme{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 13px}
+.topbar .theme{width:37px;height:37px;padding:0;cursor:pointer;color:var(--ink);font:22px/1 sans-serif}
+.theme span:before{content:"☾"}
+[data-theme=dark] .theme span:before{content:"☀"}
+.topbar .theme:hover{color:var(--green);border-color:currentColor;text-decoration:none}
+@media(max-width:1090px){
+  .topbar nav{order:3;width:100%;justify-content:space-between}
+}
+@media(max-width:600px){
+  .topbar{gap:14px 6px;padding:14px 0}
+  .topbar .wordmark{font-size:20px;gap:6px}
+  .wordmark b{width:30px;line-height:30px}
+  .preferences{gap:9px}
+  .topbar .git{padding:6px;font-size:12px}
+  .topbar nav{font-size:13px;gap:8px 14px;justify-content:flex-start}
+}
+.topbar nav a[aria-current=page]{color:var(--green);text-decoration:underline;text-underline-offset:6px}

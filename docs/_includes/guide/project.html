@@ -1,0 +1,21 @@
+{% include guide/bindings.html devices=include.devices %}
+{% assign addons = include.devices | map: "addon" | uniq %}
+{% capture config %}
+```toml
+format = 3
+name = "drive"
+addons = [{% for addon in addons %}"{{ addon }}"{% unless forloop.last %}, {% endunless %}{% endfor %}]
+```
+{% endcapture %}
+<div data-code-title="compukter.toml">{{ config | markdownify }}</div>
+{% capture source %}
+```kotlin
+{% for device in include.devices %}import {{ device.provider }}
+{% endfor %}
+fun main() {
+{% for device in include.devices %}    val {{ device.name }} = {{ device.provider | split: "." | last }}.named("{{ device.name }}")
+    println({{ device.name }}.{{ device.read }})
+{% endfor %}}
+```
+{% endcapture %}
+<div data-code-title="src/main.kt">{{ source | markdownify }}</div>

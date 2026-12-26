@@ -4,22 +4,21 @@ title: Create logistics
 description: Read Stock Ticker inventory and request packages from Guest Kotlin.
 permalink: /CREATE-LOGISTICS/
 section: players
+devices:
+  - block: Stock Ticker
+    name: warehouse
+    action: "Check iron stocks and request a shipment."
 ---
 
 # Create logistics
 
-The optional Create addon exposes Stock Tickers on Minecraft 1.21.1. See the
-[Create overview]({{ '/CREATE/' | relative_url }}) for installation, project setup, peripheral bindings, and device
-naming. Accepting a `Logistics` completion in the attached IDE can enable the addon for a project.
+Enable `create`. Connect the Stock Ticker to a storage network and prepare a package destination called `workshop`.
 
-A computer can acquire a Stock Ticker on an adjacent side or by its persistent Peripheral Configurator name in
-the same peripheral network. The sides are relative to the computer's front. A handle belongs to the exact block entity
-that was acquired. Removal, replacement, unloading, or loss of access invalidates it; reconnecting does
-not rebind the old handle.
+{% include guide/bindings.html devices=page.devices %}
 
-The device classes also support shared typed discovery: `first`, `firstOrNull`, `filter`, `all`,
-`at`/`atOrNull`, and `named`/`namedOrNull`. See [typed peripheral discovery]({{ '/PERIPHERALS/' | relative_url }}).
-Use these typed providers for every device lookup.
+## Find an item and request it
+
+{% include guide/note.html kind="warning" title="This places a real order" body="Each run can request another 16 iron ingots for `workshop`." %}
 
 ```kotlin
 import create.logistics.StockTicker
@@ -36,33 +35,8 @@ fun main() {
 }
 ```
 
-`StockTicker.at(Side.front)` and the other five side accessors use an adjacent block instead of a device name.
-`snapshot()` captures an immutable list of at most 256 entries. Each entry has a registry item ID, a display name, and
-an available count. Its index identifies the **exact ItemStack variant**, including components: two entries may have
-the same item ID and different names or components. The list does not change after capture. `findItem(itemId, 0)` searches
-the snapshot in one bounded host call and returns the first matching index, or `-1` if absent. To inspect another
-variant with the same ID, call `findItem(itemId, previousIndex + 1)`; the start index is inclusive. IDs are exact,
-case-sensitive registry IDs such as `minecraft:iron_ingot`. Searching by ID does not merge or choose among variants.
-A larger stock summary fails explicitly instead of returning an incomplete list. Create represents infinite stock with
-counts of at least 1,000,000,000.
+## Interpret the response
 
-To request packaging, use the index found in the snapshot:
+An empty terminal means the snapshot had no matching entry. A positive response means the request was accepted. Check the actual delivery at the workshop before sending another order.
 
-```kotlin
-val stock = ticker.snapshot()
-val index = stock.findItem("minecraft:iron_ingot", 0)
-val accepted = if (index >= 0) stock.request(index, 16, "workshop") else false
-stock.close()
-println(accepted)
-```
-
-`request(index, quantity, address)` checks the snapshot entry and rechecks current stock for its exact variant on the
-server thread. Quantity must be 1–4096 and no greater than the snapshot count. The address must be nonblank, contain no
-control characters, and fit within 64 UTF-8 bytes. The return value is Create's acceptance of the package request:
-`true` does **not** confirm that a package reached its destination. An out-of-stock, invalid, or stale request fails
-with a Guest diagnostic; Create declining a valid request returns `false`.
-
-One running computer can retain four stock snapshots and the shared limit of 1,024 typed peripheral handles. Call `close()` after processing a
-snapshot so long-running programs can refresh stock indefinitely. Closing a snapshot makes its later operations fail.
-The captured display name is limited to 128 characters; use the item ID and snapshot index for machine decisions.
-All calls use the bounded addon host path and never force chunks to load.
+Keep the index paired with the snapshot you searched. Close that snapshot before taking another one to check updated inventory.

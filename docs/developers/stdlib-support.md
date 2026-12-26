@@ -1,54 +1,31 @@
 ---
 layout: default
-title: Guest standard library support
+title: Guest standard library
 section: developers
 permalink: /STDLIB-SUPPORT/
 ---
 
-# Guest standard library support
+# Guest standard library
 
-Compukters provides native Guest Kotlin libraries, not a Kotlin/JVM classpath. This inventory describes executable APIs in the current checkout, including unreleased work. [Language support]({{ '/KOTLIN-SUPPORT/' | relative_url }}) owns syntax and lowering; the [generated API reference]({{ '/guest-api/' | relative_url }}) owns packages, signatures and KDoc.
+<a id="guest-standard-library-support"></a>
 
-## API groups
+The Compukters standard library is built from scratch for the Guest VM. Many names follow Kotlin conventions. The library also brings vectors, rotations and reproducible random numbers directly into your programs.
 
-| Topic | Contents |
-| --- | --- |
-| [Core and text](stdlib/core-text.md) | Scope functions, preconditions, text search/transformation, parsing, text and hashes |
-| [Mathematics](stdlib/math.md) | Scalar math, vectors, rectangles, matrices, rotations, rounding and IEEE edge semantics |
-| [Random numbers](stdlib/random.md) | Reproducible seeded and shared generators, bounded draws and byte filling |
-| [Arrays and ranges](stdlib/arrays-ranges.md) | All twelve primitive arrays, reference arrays, copying and stored progressions |
-| [Collections](stdlib/collections.md) | Lists, primitive specializations, selection, mutation, iterable helpers and lazy sequences |
-| [Console I/O and packages](stdlib/io.md) | Console overloads, module ownership and unavailable packages |
+<a id="api-groups"></a>
 
-## Status and evidence
+## What are you building?
 
-- [x] **Supported** — the stated API has execution evidence in the Rust VM.
-- [ ] **Partial** — the named subset works, with the stated limitations.
-- [ ] **Unsupported** — declarations may exist for K2, but programs cannot execute that API.
+<div class="feature-grid audience-cards">
+  <a class="feature-card" href="{{ '/STDLIB-SUPPORT/io/' | relative_url }}"><h2>Console input and output</h2><p>Prompt for a device name and print the selection.</p></a>
+  <a id="core-and-text" class="feature-card" href="{{ '/STDLIB-SUPPORT/core-text/' | relative_url }}"><h2>Text and numbers</h2><p>Split a line into fields and turn a reading into a number.</p></a>
+  <a id="arrays-and-ranges" class="feature-card" href="{{ '/STDLIB-SUPPORT/arrays-ranges/' | relative_url }}"><h2>Arrays and ranges</h2><p>Store samples in a buffer and visit every other slot.</p></a>
+  <a id="collections-and-io" class="feature-card" href="{{ '/STDLIB-SUPPORT/collections/' | relative_url }}"><h2>Collections</h2><p>Discard invalid readings and find the first one above a threshold.</p></a>
+  <a class="feature-card" href="{{ '/STDLIB-SUPPORT/math/' | relative_url }}"><h2>Math and geometry</h2><p>Rotate a direction in 3D and round screen coordinates.</p></a>
+  <a class="feature-card" href="{{ '/STDLIB-SUPPORT/random/' | relative_url }}"><h2>Random numbers</h2><p>Roll dice and replay the same sequence with a seed.</p></a>
+</div>
 
-The canonical declarations live in [`guest-platform`](https://github.com/CertifiedBadIdeas/Compukters/tree/dev/modules/common/guest-platform/src/platform).
-Only selected Compukters platform modules participate in Guest name resolution; host Kotlin/JVM dependencies do not.
-The [Guest API reference]({{ '/guest-api/' | relative_url }}) indexes public declarations by package and symbol and
-links to their source files.
+<a id="status-legend"></a><a id="maintenance"></a><a id="status-and-evidence"></a>
 
-## Maintenance
+## Looking for a specific function?
 
-Update the API’s owning page together with its exact executable surface and test evidence. Update [language support]({{ '/KOTLIN-SUPPORT/' | relative_url }}) only when syntax or representation boundaries change. Keep each behavior in one inventory; link to shared nullability, equality and callback semantics. A supported API does not imply all overloads from upstream Kotlin are available.
-
-<a id="core-and-text"></a>
-
-[Core and text](stdlib/core-text.md)
-
-<a id="arrays-and-ranges"></a>
-
-[Arrays and ranges](stdlib/arrays-ranges.md)
-
-<a id="collections-and-io"></a>
-
-[Collections and I/O](stdlib/collections.md)
-
-<a id="status-legend"></a>
-
-[Status legend]({{ '/STDLIB-SUPPORT/#status-and-evidence' | relative_url }})
-
-For agents and maintainers: follow the relative document links above, read the relevant entry and its evidence, and update that owning file in the same commit as the implementation. These index files retain the shared policy; topic pages retain the detailed contracts.
+Each guide starts with a program you can copy. Expand a topic under **Library reference** for overloads, examples and edge cases. Use the [API reference]({{ '/guest-api/' | relative_url }}) for declarations by package or [Guest Kotlin]({{ '/KOTLIN-SUPPORT/' | relative_url }}) for language rules.

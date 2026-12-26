@@ -3,13 +3,19 @@ layout: default
 title: Create fluid tanks
 section: players
 permalink: /CREATE-TANKS/
+devices:
+  - block: Fluid Tank
+    name: fuel
+    action: "Fluid type, amount and capacity in mB."
 ---
 
 # Create fluid tanks
 
-Create addon 2.2 exposes `create.fluids.FluidTank`. Bind and name any segment with the configurator.
-All segments share the native controller, one name and one peripheral handle. Active steam boilers
-retain the separate [Boiler API]({{ '/CREATE-BOILERS/' | relative_url }}).
+With Create addon 2.2, bind any segment of the tank. All segments refer to the same controller.
+
+{% include guide/bindings.html devices=page.devices %}
+
+## Measure the contents
 
 ```kotlin
 import create.fluids.FluidTank
@@ -19,8 +25,8 @@ fun main() {
 }
 ```
 
-The immutable state contains `gameTick`, fluid registry ID (`""` when empty), `amountMb`,
-`capacityMb` and `blockCount`. Capacity is read from the native fluid capability, so compatible
-platinum tanks report their actual capacity. Count a controller once when totaling stock.
-Reads never fill tanks, start pumps or force chunk loads. Replacement, reshape, boiler activation,
-unloading or lost reachability invalidates a retained handle; reacquire after restoring the device.
+## Check the units
+
+The first number is the current amount and the second is capacity. Both use millibuckets. Add one bucket of the same fluid to a tank with enough room. The first number should rise by 1,000.
+
+For an active steam boiler use the [boiler readings]({{ '/CREATE-BOILERS/' | relative_url }}) instead.

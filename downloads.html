@@ -1,0 +1,57 @@
+<section class="wrap" id="downloads">
+<h1>[[Downloads|Скачать Compukters]]</h1>
+<div class="shortcuts">
+  <a href="#automatic">[[Windows installer|Установщик Windows]]</a>
+  <a href="#builder">[[Build picker|Подбор сборки]]</a>
+  <a href="#history">[[Release history|История релизов]]</a>
+</div>
+<p id="status" role="status">[[Loading release catalog…|Загружаем каталог…]]</p>
+<div id="builds" class="panel"></div>
+<p>[[Back up your world before upgrading. Compukters 0.7.0 is incompatible with earlier versions.|Сохраните резервную копию мира перед обновлением. Compukters 0.7.0 несовместим с предыдущими версиями.]]</p>
+<div class="auto-install" id="automatic">
+  <div>
+    <h3>[[Automatic installation for Windows|Автоустановка для Windows]]</h3>
+    <p>[[Close Minecraft and run the BAT next to the populated|Закройте Minecraft и запустите BAT рядом с непустой папкой]] <code>mods</code>[[ folder. From Downloads it can also find|. При запуске из загрузок он также предложит]] <code>%APPDATA%\.minecraft</code>.</p>
+    <p>[[The installer reads mod versions from JAR files. If Minecraft’s version is missing from the game log and launcher profile, enter it manually.|Установщик читает версии модов из JAR-файлов. Если в журнале игры и профиле лаунчера нет версии Minecraft, введите её вручную.]]</p>
+    <p>[[Review detected versions and choose addons by number. Enter|Проверьте версии и выберите аддоны по номерам. Введите]] <code>1 3-5</code> [[to install a subset or|для установки части списка или]] <code>^2</code> [[to skip the second addon.|для исключения второго аддона.]]</p>
+  </div>
+  <a class="button" download href="compukters-install.bat">[[Download installer|Скачать установщик]] · .bat ↓</a>
+</div>
+<div id="builder" hidden>
+  <div class="build-heading">
+    <h3>[[Manual selection|Ручной подбор]]</h3>
+    <div class="actions">
+      <select id="build-core" aria-label="[[Compukters version for the build|Версия Compukters для сборки]]"></select>
+      <select id="build-minecraft" aria-label="Minecraft"></select>
+    </div>
+  </div>
+  <p>[[Select your installed mods and enter their versions. Suggestions use addon requirements.|Отметьте установленные моды и укажите их версии. Подсказки основаны на требованиях аддонов.]]</p>
+  <div class="build-layout">
+    <div id="build-mods"></div>
+    <div class="build-summary">
+      <h3>[[Your downloads|Файлы сборки]]</h3>
+      <div id="build-result" aria-live="polite"></div>
+      <p>[[Both scripts download Compukters and selected addons from GitHub and check SHA-256. Install other dependencies separately.|Оба скрипта скачивают Compukters и выбранные аддоны с GitHub и сверяют SHA-256. Остальные зависимости установите отдельно.]]</p>
+      <div class="actions scripts">
+        <button class="button" id="save-bat" type="button">Windows · .bat ↓</button>
+        <button class="button light" id="save-sh" type="button">Linux · .sh ↓</button>
+        <button class="button light" id="save-mac" type="button">macOS · .sh ↓</button>
+      </div>
+      <details class="install-help" open>
+        <summary>[[How to install|Как установить]]</summary>
+        <p><strong>Windows.</strong> [[Close Minecraft. Save the BAT next to the|Закройте Minecraft. Положите BAT рядом с папкой]] <code>mods</code> [[folder in your instance and double-click it. Run it again to check for updates.|в корне сборки и запустите двойным щелчком. Повторный запуск проверит обновления.]]</p>
+        <p>[[If versions differ, choose whether to replace, archive old JARs in|Если версии различаются, можно заменить их без сохранения, перенести старые JAR в ZIP в папке]] <code>compukters-backups</code> [[before replacing, or cancel.|и заменить либо отменить установку.]]</p>
+        <p><strong>Linux / macOS.</strong> [[Save the SH in an empty folder. Open a terminal there and run|Сохраните SH в пустой папке. Откройте в ней терминал и выполните]] <code id="sh-command"></code></p>
+        <p>[[Close Minecraft and move the downloaded JARs to your instance’s|Закройте Minecraft и перенесите загруженные JAR в папку]] <code>mods</code>[[ folder, removing older copies first.| вашей сборки, предварительно убрав старые версии.]]</p>
+      </details>
+      <p id="script-status" role="status"></p>
+      <button id="save-build" type="button">[[Save build list|Сохранить список сборки]] · JSON ↓</button>
+    </div>
+  </div>
+</div>
+<div id="history">
+  <h2>[[Release history|История релизов]]</h2>
+  <div class="links">{{releases}}</div>
+  <p><a href="docs/[[|ru/]]{{stable}}/CHANGELOG/">[[Full changelog|Полная история изменений]] →</a></p>
+</div>
+</section>

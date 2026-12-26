@@ -3,32 +3,33 @@
   <div class="menu-shell">
     <div class="menu-heading">
       <div>
-        <span class="eyebrow">Compukters Wiki</span>
+        <span class="eyebrow">Compukters Docs</span>
         <h2 id="wiki-menu-title">Explore the documentation</h2>
         <p id="wiki-menu-description">Choose a guide for what you want to do.</p>
       </div>
       <button type="button" class="menu-close" data-nav-close aria-label="Close navigation">×</button>
     </div>
     <div class="menu-browser">
-      <div class="menu-tabs" role="tablist" aria-label="Documentation audiences" aria-orientation="vertical">
-        {% for audience in site.data.navigation %}
-        <button type="button" role="tab" id="menu-tab-{{ audience.id }}" aria-controls="menu-panel-{{ audience.id }}"
-          aria-selected="false" tabindex="-1" data-menu-tab="{{ audience.id }}"
-          data-title="{{ audience.title | escape }}" data-description="{{ audience.description | escape }}">
-          {{ audience.title | escape }}<span aria-hidden="true">→</span>
+      <div class="menu-tabs" role="tablist" aria-label="Documentation sections" aria-orientation="vertical">
+        {% for topic in topics %}
+        <button type="button" role="tab" id="menu-tab-{{ topic.id }}" aria-controls="menu-panel-{{ topic.id }}"
+          aria-selected="false" tabindex="-1" data-menu-tab="{{ topic.id }}"
+          data-title="{{ topic.title | escape }}" data-description="{{ topic.description | escape }}">
+          {{ topic.title | escape }}<span aria-hidden="true">→</span>
         </button>
         {% endfor %}
       </div>
-      {% for audience in site.data.navigation %}
-      <section class="menu-panel" id="menu-panel-{{ audience.id }}" role="tabpanel" aria-labelledby="menu-tab-{{ audience.id }}"
-        data-menu-panel="{{ audience.id }}" hidden>
-        <a class="menu-overview" href="{{ audience.url | relative_url }}">View all guides <span aria-hidden="true">↗</span></a>
+      {% for topic in topics %}
+      <section class="menu-panel" id="menu-panel-{{ topic.id }}" role="tabpanel" aria-labelledby="menu-tab-{{ topic.id }}"
+        data-menu-panel="{{ topic.id }}" hidden>
+        <a class="menu-overview" href="{{ topic.url | relative_url }}">Open section <span aria-hidden="true">↗</span></a>
         <div class="menu-columns">
-          {% for group in audience.groups %}
+          {% for group in topic.groups %}
           <section class="menu-group">
             <h3>{{ group.title | escape }}</h3>
             <ul class="menu-links">
               {% for item in group.items %}
+        {% if item.nightly and site.baseurl contains '0.7.0' %}{% continue %}{% endif %}
               <li>
                 <a href="{{ item.url | relative_url }}">
                   <span class="menu-link-title">{{ item.title | escape }}</span>
@@ -51,7 +52,7 @@
       {% endfor %}
     </div>
     <div class="menu-footer">
-      <a href="{{ '/WIKI/' | relative_url }}">Wiki home</a>
+      <a href="{{ '/WIKI/' | relative_url }}">Docs home</a>
       <a href="{{ '/ADDONS/' | relative_url }}">All addons</a>
       <a href="{{ '/CHANGELOG/' | relative_url }}">Changelog</a>
       <a href="https://github.com/{{ site.repository }}">GitHub</a>

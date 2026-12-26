@@ -1,0 +1,1 @@
+<span class="guide-keys">{% assign keys = include.chord | split: "+" %}{% for key in keys %}{% unless forloop.first %}+{% endunless %}<kbd>{{ key | strip | escape }}</kbd>{% endfor %}</span>{% comment %}Keep inline shortcuts inside Markdown table cells.{% endcomment -%}

@@ -1,0 +1,37 @@
+{% assign named_display = false %}{% if include.mode == 'named' %}{% assign named_display = true %}{% endif %}
+<figure class="display-diagram">
+  <svg viewBox="0 0 640 244" aria-hidden="true" fill="none">
+    <defs>
+      <pattern id="grid-{{ include.mode }}" width="68" height="32" patternUnits="userSpaceOnUse">
+        <path d="M0 16 34 0 68 16 34 32Z" stroke="currentColor" opacity=".1"/>
+      </pattern>
+    </defs>
+    <rect width="640" height="244" fill="url(#grid-{{ include.mode }})"/>
+    {% if named_display %}
+    <path d="M189 139H450" stroke="currentColor" stroke-width="3" stroke-dasharray="6 7"/>
+    <g fill="currentColor"><circle cx="238" cy="139" r="5"/><circle cx="402" cy="139" r="5"/></g>
+    <rect x="251" y="90" width="138" height="34" rx="17" fill="var(--card)" stroke="var(--line)"/>
+    <text x="320" y="112" text-anchor="middle" fill="currentColor" font-size="16" font-family="monospace">named("panel")</text>
+    {% else %}
+    <path d="M330 60h40l32 32h41" stroke="currentColor" stroke-width="2"/>
+    <circle cx="330" cy="60" r="5" fill="currentColor"/>
+    <text x="410" y="80" fill="currentColor" font-size="20" font-family="monospace">Side.top</text>
+    {% endif %}
+    <g transform="translate({% if named_display %}57 81{% else %}201 123{% endif %})">
+      {% include guide/computer.svg %}
+    </g>
+    <g transform="translate({% if named_display %}424 81{% else %}201 43{% endif %})">
+      {% if named_display %}<path d="m-13 80 114 28 75-38-113-26Z" fill="#132c27" opacity=".18"/>{% endif %}
+      <path d="M0 0 51-26 159-2 108 24Z" fill="#64857a"/>
+      <path d="m108 24 51-26v80l-51 26Z" fill="#294a41"/>
+      <g transform="matrix(1 .222 0 1 0 0)">
+        <path fill="#42695c" d="M0 0h108v80H0z"/>
+        <path fill="#0c2821" d="M5 5h98v70H5z"/>
+        <path fill="#134438" d="M9 9h90v62H9z"/>
+        <text x="12" y="25" fill="#b9ffd3" font-family="monospace" font-size="15">Connected</text>
+        <path fill="#fff" opacity=".05" d="M9 9h90L9 71Z"/>
+      </g>
+    </g>
+  </svg>
+  <figcaption>{% if named_display %}Both blocks belong to the same peripheral network. No cable is needed.{% else %}The display sits directly on the top face of the computer.{% endif %}</figcaption>
+</figure>

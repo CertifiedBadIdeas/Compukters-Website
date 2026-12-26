@@ -1,0 +1,11 @@
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  {% case include.name %}
+  {% when "folder" %}<path d="M3 19V5h6l3 3h9v11z" fill="currentColor" fill-opacity=".12"/>
+  {% when "terminal" %}<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/>
+  {% when "program" %}<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>
+  {% when "message" %}<rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/>
+  {% when "service" %}<path d="M4 10a8 8 0 0 1 14-3l2 3m0-5v5h-5m5 4a8 8 0 0 1-14 3l-2-3m0 5v-5h5"/>
+  {% when "computer" %}<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/>
+  {% else %}<path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/>
+  {% endcase %}
+</svg>

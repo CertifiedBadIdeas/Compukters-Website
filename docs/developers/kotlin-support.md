@@ -1,130 +1,95 @@
 ---
 layout: default
 title: Guest Kotlin support
+description: Common Kotlin features that need changes when you port a program to a Compukter.
 section: developers
 permalink: /KOTLIN-SUPPORT/
 ---
 
 # Guest Kotlin support
 
-Compukters compiles Guest Kotlin through a pinned K2 frontend into verified Compukter bytecode for the managed Rust VM. Guest name resolution contains only the selected native platform declarations; host Kotlin/JVM dependencies are unavailable. K2 acceptance alone does not establish executable support.
+Start with ordinary Kotlin. When porting a program, check the features below first.
+Compukters runs your code on its own VM, so a program that compiles for Kotlin/JVM can still fail to build or run here.
+## Replace a blocking delay
 
-The pages below describe the repository revision that contains them, including unreleased work. Each feature has one detailed owner and its supporting evidence.
+To pause a program for about a second, express the delay in server ticks. At 20 ticks per second these two functions wait roughly the same length of time.
 
-## Language support
+{% capture jvm %}
+```kotlin
+fun pause() {
+    Thread.sleep(1000)
+}
+```
+{% endcapture %}
+{% capture guest %}
+```kotlin
+import compukter.concurrent.Tasks
 
-| Topic | Contents |
-| --- | --- |
-| [Entry points and projects](kotlin/projects.md) | Legal main forms, source projects and platform selection |
-| [Types and numeric semantics](kotlin/primitives.md) | All twelve primitive families, boxing, operators and conversion |
-| [Expressions and control flow](kotlin/control-flow.md) | Branches, loops, local exits and destructuring |
-| [Functions and calls](kotlin/functions.md) | Defaults, generics, inline calls, closures and references |
-| [Classes and object model](kotlin/objects.md) | Construction, accessors, dispatch, casts and MFVC |
-| [Nullability and exceptions](kotlin/nullability.md) | Nullable storage, safe calls, assertions, handlers and operation errors |
-| [Tasks and concurrency](kotlin/tasks.md) | Transparent blocking, cooperative tasks and channels |
+fun pause() {
+    Tasks.sleepTicks(20)
+}
+```
+{% endcapture %}
+{% include guide/compare.html left=jvm right=guest %}
 
-## Libraries, devices and tooling
+A slow server stretches the wait. Other Guest tasks can run while `pause` is sleeping.
 
-- [Standard library](stdlib-support.md) — callable Kotlin APIs, arrays, ranges and collections.
-- [Guest platform and device APIs](guest-platform-support.md) — native bindings, peripheral providers and addon contracts.
-- [IDE and compiler tooling](ide-support.md) — diagnostics, completion, navigation, formatting and deployment.
+<a id="language-support"></a>
 
-## Status and evidence
+## Language restrictions
 
-- [x] **Supported** — the narrowly stated behavior has execution-level
-  conformance evidence, or a focused tooling test for an IDE-only claim.
-- [ ] **Partial** — a useful subset works, but the stated boundary remains.
-- [ ] **Unsupported** — the backend deliberately rejects the construct or has
-  no implementation for it.
-- **Not planned** — an intentional platform boundary, not queued work.
+<dl class="kotlin-limits">
+  <dt id="tasks-and-concurrency"><a href="{{ '/KOTLIN-SUPPORT/tasks/#kotlin-suspend-declarations' | relative_url }}">Coroutines</a></dt>
+  <dd>Guest Kotlin rejects <code>suspend</code> and has no <code>kotlinx.coroutines</code>. Call blocking APIs directly. For concurrent work, use <code>Tasks.launch</code> and wait with <code>task.join()</code>.</dd>
+  <dt id="classes-and-object-model"><a href="{{ '/KOTLIN-SUPPORT/objects/#secondary-constructors-and-stateful-enums' | relative_url }}">Constructors and enums</a></dt>
+  <dd>Use a primary constructor and factory functions. Secondary constructors and enum entries with stored data are unsupported.</dd>
+  <dt id="expressions-and-control-flow"><a href="{{ '/KOTLIN-SUPPORT/control-flow/#delegated-expressions' | relative_url }}">Property delegates</a></dt>
+  <dd>Replace <code>by lazy</code> and other delegated properties with an explicit field and initialization logic.</dd>
+  <dt><a href="{{ '/KOTLIN-SUPPORT/functions/#top-level-state' | relative_url }}">Global state</a></dt>
+  <dd>Top-level <code>var</code> and computed initializers are unsupported. Keep simple literal constants at the top level and create mutable state in <code>main</code>.</dd>
+  <dt id="functions-and-calls"><a href="{{ '/KOTLIN-SUPPORT/functions/#generic-functions-classes-and-interfaces' | relative_url }}">Generics</a></dt>
+  <dd>Avoid <code>reified</code> type parameters and declaration-site <code>in</code> on your own types. Move generic operations out of virtual methods and into final helpers.</dd>
+  <dt><a href="{{ '/KOTLIN-SUPPORT/control-flow/#direct-reference-array-loops' | relative_url }}">Array iterators</a></dt>
+  <dd>Loop directly with <code>for (item in array)</code>. You cannot store the array iterator in a variable.</dd>
+</dl>
 
-Every supported item names its evidence. Unchecked work links an exact tracking
-issue when scheduled; otherwise it says `Tracking: not scheduled`. Compiler
-acceptance alone is not execution evidence: a VM operation and a K2 construct
-must meet through conformance coverage before the construct is marked
-supported.
+## How Guest Kotlin differs
 
-## Intentional non-goals
+Device calls can pause an ordinary function and resume it with its stack intact. Use `Tasks.sleepTicks(n)` for a delay measured in server ticks. A [Guest value class]({{ '/KOTLIN-SUPPORT/objects/#how-guest-value-classes-use-memory' | relative_url }}) can pack several immutable fields into one local value without <code>@JvmInline</code>.
 
-- **Not planned: Java interoperability and JVM bytecode/libraries.** Guest
-  programs target Compukter bytecode, not a JVM.
-- **Not planned: reflection and dynamic class loading.** Runtime types and code
-  are admitted from verified artifacts before execution.
-- **Not planned: arbitrary compiler plugins and annotation processors.** The
-  trusted compiler pipeline and selected native platform modules define the
-  source surface.
-- **Not planned: ambient access to host JVM or operating-system resources.**
-  Guest programs cross only explicit, bounded capability interfaces.
+## Build and runtime limits
 
-## Maintenance policy
+- <a id="entry-points-and-projects"></a>[Entry point]({{ '/KOTLIN-SUPPORT/projects/' | relative_url }}) — define exactly one `fun main()` or `fun main(args: Array<String>)`. Use an IDE project for multiple files. The in-game `kotlinc` accepts one source file.
+- [Recursion]({{ '/KOTLIN-SUPPORT/functions/#recursion' | relative_url }}) — the limit is **64 active calls**, including library calls. Use a loop when the depth depends on input.
+- [Scheduling]({{ '/KOTLIN-SUPPORT/tasks/#cooperative-guest-tasks' | relative_url }}) — only one task runs at a time per computer. Tasks can overlap I/O, but there are no parallel threads, channels or explicit cancellation. Returning from `main` ends all tasks.
 
-Update the owning topic when changing Guest behavior; update a cross-topic summary only when its boundary changes. Do not copy an API inventory into the language pages. The [generated API reference]({{ '/guest-api/' | relative_url }}) owns signatures; support pages own executable behavior, limitations and evidence.
+<a id="libraries-devices-and-tooling"></a>
 
-- A commit that changes Guest Kotlin support updates the affected topic entry
-  and its evidence in the same commit.
-- Every supported item keeps a stable repository link and names the exact test
-  behavior that supports it.
-- A scheduled gap links its exact implementation issue; broad umbrella issues
-  do not replace feature-specific tracking.
-- Removing support marks the entry unsupported and states the new boundary in the same
-  change.
-- Intentional non-goals change only through an explicit architecture decision,
-  not by converting them into unchecked tasks.
-- These pages carry no manually maintained release number or commit hash;
-  they always describe the revision that contains them.
+## Libraries and host access
 
-## Topic shortcuts
-
-<a id="entry-points-and-projects"></a>
-
-[Entry points and projects](kotlin/projects.md)
-
-<a id="types-and-numeric-semantics"></a>
-
-[Types and numeric semantics](kotlin/primitives.md)
-
-<a id="expressions-and-control-flow"></a>
-
-[Expressions and control flow](kotlin/control-flow.md)
-
-<a id="functions-and-calls"></a>
-
-[Functions and calls](kotlin/functions.md)
-
-<a id="classes-and-object-model"></a>
-
-[Classes and object model](kotlin/objects.md)
-
-<a id="tasks-and-concurrency"></a>
-
-[Tasks and concurrency](kotlin/tasks.md)
-
+<a id="intentional-non-goals"></a>
 <a id="strings-arrays-and-collections"></a>
-
-[Strings, arrays, and collections]({{ '/STDLIB-SUPPORT/' | relative_url }})
+<a id="kotlin-standard-library"></a>
+Guest programs cannot load JVM libraries, use Java interop or reflection, or install compiler plugins and annotation processors.
+Check the [Guest standard library]({{ '/STDLIB-SUPPORT/' | relative_url }}) before relying on a Kotlin API.
 
 <a id="built-in-guest-platform"></a>
-
-[Built-in Guest platform]({{ '/GUEST-PLATFORM-SUPPORT/' | relative_url }})
-
-<a id="kotlin-standard-library"></a>
-
-[Kotlin standard library]({{ '/STDLIB-SUPPORT/' | relative_url }})
-
 <a id="compukters-guest-apis"></a>
+For files, replace `java.io.File` with [FileSystem]({{ '/FILESYSTEM/' | relative_url }}). It accesses the computer's virtual disk.
+For devices, use the [platform APIs]({{ '/GUEST-PLATFORM-SUPPORT/' | relative_url }}) available to your project.
 
-[Compukters Guest APIs]({{ '/GUEST-PLATFORM-SUPPORT/' | relative_url }})
+<a id="status-and-evidence"></a><a id="status-legend"></a><a id="maintenance-policy"></a>
 
-<a id="ide-and-tooling"></a>
+## Language guides
 
-[IDE and tooling]({{ '/IDE-SUPPORT/' | relative_url }})
-
-<a id="nullability-and-exceptions"></a>
-
-[Nullability and exceptions](kotlin/nullability.md)
-
-<a id="status-legend"></a>
-
-[Status legend]({{ '/KOTLIN-SUPPORT/#status-and-evidence' | relative_url }})
-
-For agents and maintainers: follow the relative document links above, read the relevant entry and its evidence, and update that owning file in the same commit as the implementation. These index files retain the shared policy; topic pages retain the detailed contracts.
+<div class="kotlin-topics">
+  <a id="topic-shortcuts" href="{{ '/KOTLIN-SUPPORT/projects/' | relative_url }}">Projects</a>
+  <a id="types-and-numeric-semantics" href="{{ '/KOTLIN-SUPPORT/primitives/' | relative_url }}">Types and numbers</a>
+  <a href="{{ '/KOTLIN-SUPPORT/control-flow/' | relative_url }}">Control flow</a>
+  <a href="{{ '/KOTLIN-SUPPORT/functions/' | relative_url }}">Functions</a>
+  <a href="{{ '/KOTLIN-SUPPORT/objects/' | relative_url }}">Classes</a>
+  <a id="nullability-and-exceptions" href="{{ '/KOTLIN-SUPPORT/nullability/' | relative_url }}">Nulls and exceptions</a>
+  <a href="{{ '/KOTLIN-SUPPORT/tasks/' | relative_url }}">Tasks</a>
+  <a id="ide-and-tooling" href="{{ '/IDE-SUPPORT/' | relative_url }}">IDE</a>
+  <a href="{{ '/guest-api/' | relative_url }}">API reference</a>
+</div>

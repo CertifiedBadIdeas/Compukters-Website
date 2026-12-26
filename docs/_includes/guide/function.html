@@ -1,0 +1,15 @@
+<div class="guide-function">
+  <code>{{ include.signature | escape }}</code>
+  <dl>
+    {% for param in include.params %}
+    <dt><code>{{ param.name | escape }}</code></dt>
+    <dd>{{ param.body | markdownify }}</dd>
+    {% endfor %}
+    <dt><span class="guide-label">Returns</span></dt>
+    <dd>{{ include.returns | markdownify }}</dd>
+    {% if include.failure %}
+    <dt><span class="guide-label">Errors</span></dt>
+    <dd>{{ include.failure | markdownify }}</dd>
+    {% endif %}
+  </dl>
+</div>

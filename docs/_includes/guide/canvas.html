@@ -1,0 +1,25 @@
+<div class="guide-lab canvas-lab" hidden>
+  <div class="lab-controls">
+    <label><span class="guide-label">Columns</span>
+      <select name="columns">{% for n in (1..8) %}<option{% if n == include.columns %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    </label>
+    <label><span class="guide-label">Rows</span>
+      <select name="rows">{% for n in (1..8) %}<option{% if n == include.rows %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+    </label>
+    <label><span class="guide-label">Resolution</span>
+      <select name="mode">
+        {% assign modes = "ULTRA_LOW LOW NORMAL HIGH" | split: " " %}
+        {% assign pixels = 16 %}
+        {% for mode in modes %}
+        <option value="{{ pixels }}"{% if mode == include.mode %} selected{% endif %}>{{ mode }}</option>
+        {% assign pixels = pixels | times: 2 %}
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="canvas-preview" aria-hidden="true"><div class="canvas-tiles"></div></div>
+  <div class="lab-result" aria-live="polite">
+    <div><span class="guide-label">Canvas size</span> <strong></strong></div>
+    <div><span class="guide-label">Last pixel</span> <strong></strong></div>
+  </div>
+</div>
